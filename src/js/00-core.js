@@ -245,11 +245,28 @@ const Router = {
     document.title = (t.title ? t.title + ' · ' : '') + 'tcping';
     if (!t._inited) { t._inited = true; t.init?.($('#t-' + t.id)); }
     t.open?.(q || {});
+    if (q && q.run) Stats.use(t.id);
     Router.cur = t.id;
     if (push) { try { history.pushState(null, '', '#' + t.id); } catch { location.hash = t.id; } }
     const a = $(`#nav a[data-go="${t.id}"]`); a?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 };
+/* ---------- anonymous usage counts (GoatCounter: no cookies, no targets or inputs sent) ---------- */
+const Stats = (() => {
+  const queue = [], used = new Set();
+  const send = v => { const gc = window.goatcounter; if (gc && gc.count) gc.count(v); else queue.push(v); };
+  document.getElementById('gc')?.addEventListener('load', () => { while (queue.length) send(queue.shift()); });
+  return {
+    /* one count per page load: shows as "/" (visits) with the referring site */
+    visit() { send({ path: '/', title: 'tcping' }); },
+    /* one event per tool per page load, the first time someone actually uses it */
+    use(id) {
+      if (used.has(id)) return; used.add(id);
+      const t = TOOLS.find(x => x.id === id);
+      send({ path: 'tool: ' + (t?.nav || id), title: t?.title || id, event: true });
+    }
+  };
+})();
 function boot() {
   $('#app').innerHTML = TOOLS.map(t => `<section class="tool band" id="t-${t.id}" hidden aria-labelledby="h-${t.id}"><div class="wrap">${t.html}</div></section>`).join('');
   $('#nav').innerHTML = TOOLS.filter(t => t.nav).map(t => `<a href="#${t.id}" data-go="${t.id}">${esc(t.nav)}</a>`).join('');
@@ -258,6 +275,12 @@ function boot() {
     e.preventDefault(); const id = a.dataset.go === 'home' ? 'tcping' : a.dataset.go;
     Router.show(id, a.dataset.q ? Object.fromEntries(new URLSearchParams(a.dataset.q)) : {}, true); window.scrollTo({ top: 0 });
   });
+  /* typing, submitting, picking an option, clicking a button or dropping a file inside a tool counts as using it */
+  for (const ev of ['submit', 'input', 'change', 'click', 'drop']) $('#app').addEventListener(ev, e => {
+    if (ev === 'click' && !e.target.closest('button, label, [data-p], [data-r], [data-q]')) return;
+    const sec = e.target.closest('section.tool'); if (sec) Stats.use(sec.id.slice(2));
+  }, true);
+  Stats.visit();
   const go = () => { const r = Router.parse(); Router.show(r.id, r.q); };
   window.addEventListener('hashchange', go); window.addEventListener('popstate', go);
   go();

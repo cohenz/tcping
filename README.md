@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>A free network toolbox that runs in your browser.</b><br>
-  No sign-up, no tracking, no backend.<br>
+  No sign-up, no cookies, no backend.<br>
   <a href="https://tcping.com"><b>tcping.com</b></a>
 </p>
 
@@ -82,7 +82,7 @@ Bug reports, tool ideas and pull requests are welcome. [Open an issue](https://g
 Keep the rules that make tcping what it is:
 
 - Everything runs in the browser. No backend and no build tools beyond `build.py`.
-- No accounts, cookies, analytics or ad networks.
+- No accounts, cookies or ad networks. Anonymous, cookie-free visit and tool-use counts via GoatCounter (no inputs or targets are sent).
 - Only free public APIs that allow calls from a browser, and only ones that rate-limit each visitor.
 
 ## Licence
