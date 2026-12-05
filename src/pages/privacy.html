@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · tcping</title>
+<meta name="description" content="How tcping handles data: no accounts, no cookies, no tracking.">
+<meta name="theme-color" content="#0b1433">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1033'/%3E%3Cg transform='translate(4 4) scale(.875)'%3E%3Cpath d='M23.9 22.1A14 14 0 0 1 23.9 41.9' fill='none' stroke='%23C9B8F5' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M31 15A24 24 0 0 1 31 49' fill='none' stroke='%239B7BEA' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M38 8A34 34 0 0 1 38 56' fill='none' stroke='%236A3FC4' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='32' r='7' fill='%23FF6B1A'/%3E%3Ccircle cx='56' cy='32' r='3.5' fill='%23FFA552'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121f4d;--rule:#253671;--ink:#eef1ff;--mute:#a3afdc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#4fc1c6;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #f7e463;outline-offset:2px}
+.top{border-bottom:1px solid var(--rule)}
+.topin,main,footer{max-width:760px;margin:0 auto;padding:12px max(4vw,16px)}
+.logo{display:inline-flex;align-items:center;gap:9px;font:800 21px/1 "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.03em;min-height:44px}
+.logo svg{width:32px;height:32px}
+.logo b{color:#FF6B1A;font-weight:800}
+main{padding-top:32px;padding-bottom:40px}
+h1{font:800 clamp(30px,5vw,42px)/1.1 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:800 21px/1.25 "Red Hat Display",sans-serif;margin:32px 0 8px}
+p,li{max-width:68ch}
+ul{padding-left:1.2em}
+li{margin-bottom:6px}
+.updated{color:var(--mute);margin-bottom:24px}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px 20px}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 18px;padding-block:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><a class="logo" href="./" aria-label="tcping home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23.9 22.1A14 14 0 0 1 23.9 41.9" fill="none" stroke="#C9B8F5" stroke-width="4.5" stroke-linecap="round"/><path d="M31 15A24 24 0 0 1 31 49" fill="none" stroke="#9B7BEA" stroke-width="4.5" stroke-linecap="round"/><path d="M38 8A34 34 0 0 1 38 56" fill="none" stroke="#6A3FC4" stroke-width="4.5" stroke-linecap="round"/><circle cx="13" cy="32" r="7" fill="#FF6B1A"/><circle cx="56" cy="32" r="3.5" fill="#FFA552"/></svg><span>tc<b>ping</b></span></a></div></header>
+<main>
+<h1>Privacy</h1>
+<p class="updated">Last updated 5 December 2026</p>
+<div class="box"><p style="margin:0"><b>The short version.</b> No accounts, no cookies, no analytics and no ad networks. Files and configs you open stay in your browser. Live network tests go from your browser to the public services listed below.</p></div>
+
+<h2>What we don't collect</h2>
+<p>tcping has no sign-up, no login and no database. It sets no cookies and has no analytics, tracking pixels or advertising networks.</p>
+
+<h2>What stays in your browser</h2>
+<ul>
+<li>Pcap files, configs, ACLs and prefix lists you paste or open are processed on your own device. They are never uploaded.</li>
+<li>A few preferences and your recent targets are saved in your browser's local storage so they are there next time. You can clear them at any time by clearing this site's data in your browser.</li>
+</ul>
+
+<h2>What goes to third-party services</h2>
+<p>When you run a live test, your browser sends the request straight to the service that runs it. Like any website, that service also sees your IP address and browser details.</p>
+<ul>
+<li><b>Globalping</b> (jsDelivr) receives the target you test and the locations you pick. Globalping keeps measurement results for a while, and anyone with a measurement's share link can view it.</li>
+<li><b>RIPEstat</b> and <b>PeeringDB</b> receive the IP addresses, prefixes and AS numbers you look up.</li>
+<li><b>Cloudflare</b> or <b>Google</b> receive the domain names you look up with DNS over HTTPS.</li>
+<li><b>Google Fonts</b> serves the site's lettering, so your browser fetches font files from Google.</li>
+</ul>
+<p>Each of these services handles data under its own privacy policy.</p>
+
+<h2>Hosting</h2>
+<p>Like nearly every website, our hosting provider keeps standard server logs (IP address, time, page requested and browser type) for security and to keep the site running. We don't use them to profile visitors.</p>
+
+<h2>Email</h2>
+<p>If you write to <a href="mailto:info@tcping.com">info@tcping.com</a>, we use your address and message only to reply to you.</p>
+
+<h2>Changes and contact</h2>
+<p>If this note changes, the date at the top changes too. Questions: <a href="mailto:info@tcping.com">info@tcping.com</a>.</p>
+
+</main>
+<footer><a href="./">Back to the tools</a><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy</a><a href="mailto:info@tcping.com">info@tcping.com</a></footer>
+</body>
+</html>
