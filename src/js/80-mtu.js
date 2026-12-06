@@ -109,7 +109,7 @@ tool({
 <div class="split">
 <div class="panel">
  <div class="grid2" style="gap:12px">
-  <div><label for="bd-bw">Link speed</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="bd-bw" min="0" step="any" inputmode="decimal"><select id="bd-unit" style="width:7em"><option>Mbps</option><option>Gbps</option></select></div></div>
+  <div><label for="bd-bw">Link speed</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="bd-bw" min="0" step="any" inputmode="decimal"><select id="bd-unit" style="width:7em" aria-label="Link speed unit"><option>Mbps</option><option>Gbps</option></select></div></div>
   <div><label for="bd-rtt">Round trip (ms)</label><input type="number" id="bd-rtt" min="0" step="any" inputmode="decimal"></div>
   <div><label for="bd-loss">Packet loss (%)</label><input type="number" id="bd-loss" min="0" max="100" step="any" inputmode="decimal"></div>
   <div><label for="bd-mss">MSS (bytes)</label><input type="number" id="bd-mss" min="100" max="9000" inputmode="numeric"></div>

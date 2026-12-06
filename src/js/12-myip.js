@@ -11,8 +11,8 @@ tool({
  <div class="ipcard"><span>Your IPv6</span><b id="mi-v6" class="mono">…</b><button class="btn small" data-copy="v6" hidden>Copy</button></div>
 </div>
 <div id="mi-out"></div>
-<div class="grid2" style="margin-top:18px"><div class="panel"><h3>This browser</h3><div id="mi-br" class="small"></div></div>
-<div class="panel"><h3>Next steps</h3><div class="row" id="mi-next"></div></div></div>
+<div class="grid2" style="margin-top:18px"><div class="panel"><h2 class="h3">This browser</h2><div id="mi-br" class="small"></div></div>
+<div class="panel"><h2 class="h3">Next steps</h2><div class="row" id="mi-next"></div></div></div>
 <p class="note" style="margin-top:18px">Your addresses come from <a href="https://www.ipify.org" rel="noopener">ipify</a>; network and location from the <a href="https://stat.ripe.net/docs/data_api" rel="noopener">RIPEstat Data API</a>, which uses MaxMind GeoLite2 data; reverse DNS from Cloudflare DNS. tcping does not store them.</p>`,
   init(root) {
     root.addEventListener('click', e => { const b = e.target.closest('button[data-copy]'); if (b) copy($('#mi-' + b.dataset.copy).textContent, 'Address copied'); });

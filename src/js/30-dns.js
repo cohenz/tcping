@@ -54,10 +54,16 @@ async function run(quiet) {
   const jobs = list.map(item => { const [pre, t] = item.includes(' ') ? item.split(' ') : ['', item]; const nm = pre ? pre + '.' + name : name; return { label: item, name: nm, type: t }; });
   const res = await Promise.all(jobs.map(j => Promise.all(RES.map(([, u]) => q(u, j.name, j.type).catch(e => ({ _err: netError(e) }))))));
   if (my !== seq) return;
+  if (res.every(r => r[0]._err && r[1]._err)) {
+    out.innerHTML = `<div class="err" style="margin-top:20px"><b>Neither resolver answered.</b> ${esc(res[0][0]._err)} <button class="btn small" type="button" id="dn-retry" style="margin-left:8px">Try again</button></div>`;
+    $('#dn-retry').onclick = () => run(true); return;
+  }
+  /* if one resolver failed, show the other one's answer as the main column */
+  res.forEach(r => { if (r[0]._err && !r[1]._err) r.reverse(); });
   const ad = res.some(r => r[0].AD), nx = res.every(r => r[0].Status === 3);
   let h = `<div class="figs"><div><b class="mono" style="font-size:clamp(20px,2.4vw,28px);white-space:normal;overflow-wrap:anywhere">${esc(name)}</b><span>${nx ? '<span class="bad">does not exist (NXDOMAIN)</span>' : 'queried ' + list.length + ' record set' + (list.length > 1 ? 's' : '')}</span></div>
 <div><b class="${ad ? 'ok' : 'muted'}">${ad ? 'Signed' : 'Unsigned'}</b><span>${ad ? 'DNSSEC validated by the resolver' : 'no DNSSEC validation'}</span></div>
-<div><b>${fmtMs(Math.min(...res.map(r => r[0]._ms || 1e9)))}</b><span>fastest answer from your browser</span></div></div>`;
+<div><b>${fmtMs(Math.min(...res.flat().map(r => r._ms || 1e9)))}</b><span>fastest answer from your browser</span></div></div>`;
   h += `<div class="scroll"><table class="stack"><thead><tr><th>Record</th><th>Answer</th><th class="n">TTL</th><th>Resolvers</th></tr></thead><tbody>`;
   const mail = {};
   res.forEach((pair, i) => {
@@ -76,8 +82,9 @@ async function run(quiet) {
   h += '</tbody></table></div>';
   if (preset === 'Mail' && !one) h += mailCheck(mail);
   const first = list.find(t => !t.includes(' ')) || 'A';
-  h += `<div class="row" style="margin-top:16px"><a class="btn small" href="#tcping?t=${encodeURIComponent(name)}&type=dns&run=1">Resolve ${esc(name)} from 20 countries</a><a class="btn small" href="#lookup?q=${encodeURIComponent(name)}">Who hosts it?</a><button class="btn small" id="dn-dig">Copy as dig commands</button></div>`;
+  h += `<div class="row" style="margin-top:16px"><a class="btn small" href="#tcping?t=${encodeURIComponent(name)}&type=dns&run=1">Resolve ${esc(name)} from 20 countries</a><a class="btn small" href="#lookup?q=${encodeURIComponent(name)}">Who hosts it?</a><button class="btn small" id="dn-txt">Copy results</button><button class="btn small" id="dn-dig">Copy as dig commands</button></div>`;
   out.innerHTML = h;
+  $('#dn-txt').onclick = () => copy([`DNS for ${name} (DNS over HTTPS, ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`, ...res.flatMap((pair, i) => { const j = jobs[i], A = (pair[0].Answer || []); return A.length ? A.map(a => `${j.label.padEnd(8)} ${String(a.TTL).padStart(6)}  ${a.data}`) : [`${j.label.padEnd(8)}         ${pair[0]._err ? 'error' : RCODE[pair[0].Status] === 'NOERROR' ? 'no record' : RCODE[pair[0].Status] || 'status ' + pair[0].Status}`]; }), '', Router.link('dns', { q: $('#dn-q').value.trim(), t: one })].join('\n'), 'Results copied');
   $('#dn-dig').onclick = () => copy(jobs.map(j => `dig +dnssec ${j.name} ${j.type}`).join('\n'), 'dig commands copied');
   void first;
 }
