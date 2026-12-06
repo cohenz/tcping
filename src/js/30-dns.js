@@ -29,7 +29,17 @@ tool({
     $('#dn-form', root).addEventListener('submit', e => { e.preventDefault(); run(); });
     syncP();
   },
-  open(qq) { if (qq.q) $('#dn-q').value = qq.q; if (qq.t && TYPES[qq.t]) $('#dn-t').value = qq.t; if (qq.q || !$('#dn-out').innerHTML) { if (!$('#dn-q').value) $('#dn-q').value = 'cloudflare.com'; run(!qq.q); } }
+  open(qq) {
+    const inp = $('#dn-q'), sel = $('#dn-t');
+    if (qq._p) sel.value = qq.t && TYPES[qq.t] ? qq.t : '';
+    else if (qq.t && TYPES[qq.t]) sel.value = qq.t;
+    if (qq.q) inp.value = qq.q;
+    let again = !!qq.q || !$('#dn-out').innerHTML;
+    if (sel.value === 'PTR' && !IP.parse(inp.value.trim())) { inp.value = '1.1.1.1'; again = true; }
+    if (!inp.value) inp.value = 'cloudflare.com';
+    if (again || qq._p) run(!qq.q || !!qq._p);
+  }
+
 });
 let seq = 0;
 async function run(quiet) {

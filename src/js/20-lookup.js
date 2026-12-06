@@ -24,7 +24,7 @@ tool({
     $('#lk-form', root).addEventListener('submit', e => { e.preventDefault(); go($('#lk-q').value); });
     root.addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) { $('#lk-q').value = b.dataset.q; go(b.dataset.q); } });
   },
-  open(q) { if (q.q) { $('#lk-q').value = q.q; go(q.q); } else if (!$('#lk-out').innerHTML) { $('#lk-q').value = 'AS13335 AS15169'; go('AS13335 AS15169', true); } }
+  open(q) { if (q.q && !(q._p && $('#lk-out').innerHTML)) { $('#lk-q').value = q.q; go(q.q, !!q._p); } else if (!$('#lk-out').innerHTML) { $('#lk-q').value = 'AS13335 AS15169'; go('AS13335 AS15169', true); } }
 });
 
 let seq = 0;

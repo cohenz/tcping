@@ -35,6 +35,24 @@ async function getJSON(url, opts) {
   if (!r.ok) { const e = new Error((j && (j.error?.message || j.message || j.detail)) || ('HTTP ' + r.status)); e.status = r.status; e.body = j; e.headers = r.headers; throw e; }
   return j;
 }
+/* ---------- shared lookups: RIPEstat, DNS over HTTPS, your own public addresses ---------- */
+const ripeStat = (call, q) => getJSON(`https://stat.ripe.net/data/${call}/data.json?${new URLSearchParams({ ...q, sourceapp: 'tcping-toolbox' })}`).then(j => j.data);
+const DOH = ['https://cloudflare-dns.com/dns-query', 'https://dns.google/resolve'];
+async function doh(name, type) {
+  let last;
+  for (const r of DOH) {
+    try { return await getJSON(r + '?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { accept: 'application/dns-json' } }); } catch (e) { last = e; }
+  }
+  throw last;
+}
+/* answers of one type, TXT strings joined the way RFC 7208 says */
+const dohAns = (j, type) => (j.Answer || []).filter(a => a.type === ({ A: 1, AAAA: 28, CNAME: 5, MX: 15, NS: 2, TXT: 16, PTR: 12 }[type] ?? a.type)).map(a => type === 'TXT' ? a.data.replace(/^"|"$/g, '').replace(/"\s*"/g, '') : a.data.replace(/\.$/, ''));
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+let myIPsP = null;
+function myIPs() {
+  const one = u => withTimeout(getJSON(u), 6000).then(j => j.ip).catch(() => null);
+  return myIPsP ||= Promise.all([one('https://api.ipify.org?format=json'), one('https://api6.ipify.org?format=json')]).then(([v4, v6]) => ({ v4: IP.parse4(v4 || '') != null ? v4 : null, v6: v6 && v6.includes(':') ? v6 : null }));
+}
 function netError(e) {
   if (e && e.name === 'TypeError') return window.top !== window && /claude|anthropic/i.test(location.hostname + document.referrer) ? 'This preview blocks calls to outside services, so live tests can\u2019t run here. They run once the site is on your own domain. The offline tools in the menu work fully here.' : 'Could not reach the service. Check your connection or any content blocker, then try again.';
   return e?.message || String(e);
@@ -198,69 +216,151 @@ function drawWorld(svg, points, opts = {}) {
   svg.innerHTML = g;
 }
 
-/* ---------- router & tool registry ---------- */
+/* ---------- pages, router & tool registry ---------- */
+/* PAGES and CATS come from src/catalog.py: one real URL per tool or everyday search (build.py injects them) */
+const PAGES = {{PAGES}};
+const CATS = {{CATS}};
+const HTTP = location.protocol.startsWith('http');
+const pageBySlug = s => PAGES.find(p => p.slug === s);
+const pageForTool = id => PAGES.find(p => p.tool === id && !p.q) || PAGES.find(p => p.tool === id);
+const pagePath = p => '/' + (p.slug ? p.slug + '/' : '');
+/* the landing page that fits a tool and its state best: the current page if it fits, then a page whose preset matches */
+function matchPage(id, q = {}, here = Router.page) {
+  const fits = p => p && p.tool === id && Object.entries(p.q || {}).every(([k, v]) => q[k] === v || (k === 'q' && !q.q));
+  return (fits(here) ? here : null) || PAGES.find(p => p.q && p.tool === id && Object.entries(p.q).every(([k, v]) => q[k] === v)) || (here?.tool === id ? here : null) || pageForTool(id);
+}
 const TOOLS = [];
 function tool(def) { TOOLS.push(def); }
 const Router = {
-  cur: null,
-  /* "URL as a command": /example.com:443, /AS13335, /10.0.0.0/22, /8.8.8.8, /example.com */
+  cur: null, page: null,
+  /* "URL as a command": /example.com:443, /AS13335, /10.0.0.0/22, /8.8.8.8, /example.com, /00:1a:2b:3c:4d:5e */
   fromCommand(cmd) {
-    cmd = decodeURIComponent(cmd).trim().replace(/^\/+|\/+$/g, '');
+    try { cmd = decodeURIComponent(cmd); } catch { }
+    cmd = cmd.trim().replace(/^\/+|\/+$/g, '');
     if (!cmd || /^index\.html?$/i.test(cmd) || /^404\.html?$/i.test(cmd)) return null;
     if (/^AS\d+(\s*[,+& ]\s*AS?\d+)?$/i.test(cmd)) return { id: 'lookup', q: { q: cmd.replace(/[+&,]/g, ' ') } };
     if (/^[0-9a-f:.]+\/\d{1,3}$/i.test(cmd) && IP.cidr(cmd)) return { id: 'subnet', q: { q: cmd } };
+    if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(cmd) && TOOLS.some(t => t.id === 'mac')) return { id: 'mac', q: { q: cmd } };
     if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd } };
     if (/^\[?[0-9a-z.:-]+\]?(:\d{1,5})?$/i.test(cmd) && /[a-z0-9]\.[a-z]{2,}|\]/i.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     if (/^[0-9.]+:\d{1,5}$/.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     return null;
   },
   parse() {
+    const path = location.pathname.replace(/^\/+|\/+$/g, '');
+    const here = HTTP ? pageBySlug(path) : pageBySlug(window.TCP_PAGE ?? '');
     const h = location.hash.replace(/^#\/?/, '');
     if (h) {
       const [id, qs] = h.split('?');
-      if (TOOLS.some(t => t.id === id)) return { id, q: Object.fromEntries(new URLSearchParams(qs || '')) };
+      if (TOOLS.some(t => t.id === id)) { const q = Object.fromEntries(new URLSearchParams(qs || '')); return { id, q, page: matchPage(id, q, here) }; }
       const c = Router.fromCommand(h); if (c) return c;
     }
     const sp = new URLSearchParams(location.search);
-    if (sp.get('m')) return { id: 'tcping', q: { m: sp.get('m') } };
-    const path = location.pathname.split('/').filter(Boolean);
-    if (path.length && location.protocol.startsWith('http')) { const c = Router.fromCommand(path.join('/')); if (c) return c; }
-    return { id: 'tcping', q: {} };
+    if (sp.get('m')) return { id: 'tcping', q: { m: sp.get('m') }, page: here };
+    if (sp.get('q') != null) { const c = Router.fromCommand(sp.get('q')); return c || { id: 'home', q: { q: sp.get('q') } }; }
+    if (here) return { id: here.tool, q: { ...(here.q || {}), _p: '1' }, page: here };
+    if (path && HTTP) { const c = Router.fromCommand(path); if (c) return c; }
+    return { id: 'home', q: {} };
   },
+  /* a share link for this tool and state, on the tool's own page */
   link(id, q = {}) {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== '' && v != null)).toString();
-    const base = location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/[^/]*$/, '') : location.href.split('#')[0];
-    if (id === 'tcping' && q.t && !q.m && location.protocol.startsWith('http') && !qs.includes('&')) return base + '#' + q.t;
-    return base.split('?')[0] + '#' + id + (qs ? '?' + qs : '');
+    if (!HTTP) return location.href.split('#')[0] + '#' + id + (qs ? '?' + qs : '');
+    if (id === 'tcping' && q.t && !q.m && !qs.includes('&')) return location.origin + '/' + q.t;
+    const p = Router.page?.tool === id ? Router.page : pageForTool(id);
+    return location.origin + (p ? pagePath(p) : '/') + '#' + id + (qs ? '?' + qs : '');
   },
   set(id, q = {}) {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== '' && v != null)).toString();
     const h = '#' + id + (qs ? '?' + qs : '');
     try { history.replaceState(null, '', h); } catch { }
   },
-  show(id, q = {}, push) {
-    const t = TOOLS.find(x => x.id === id) || TOOLS[0];
+  /* show a tool; page = the landing page it is shown as (keeps the URL, title and explainer in step) */
+  show(id, q = {}, push, page) {
+    const t = TOOLS.find(x => x.id === id) || TOOLS.find(x => x.id === 'home');
+    if (!page || page.tool !== t.id) page = matchPage(t.id, q || {}) || pageBySlug('');
     for (const x of TOOLS) { const s = $('#t-' + x.id); if (s) s.hidden = x !== t; }
-    $$('#nav a').forEach(a => { if (a.dataset.go === t.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.title = (t.title ? t.title + ' · ' : '') + 'tcping';
-    if (!t._inited) { t._inited = true; t.init?.($('#t-' + t.id)); }
+    $$('a[data-slug]').forEach(a => { if (a.dataset.slug === page.slug && a.closest('#nav, .dir')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const changed = Router.page !== page;
+    Router.page = page;
+    document.title = page.title;
+    if (!t._inited) { t._inited = true; $('#t-' + t.id + ' .wrap').innerHTML = t.html; t.init?.($('#t-' + t.id)); }
+    const h1 = $('#h-' + t.id);
+    if (h1 && page.h1) { h1.textContent = page.h1; const lead = h1.nextElementSibling; if (lead && lead.tagName === 'P') { lead.dataset.orig ??= lead.textContent; lead.textContent = page.lead || lead.dataset.orig; } }
+    if (changed) renderArticle(page);
     t.open?.(q || {});
+    if (q && q.run) Stats.use(t.id);
     Router.cur = t.id;
-    if (push) { try { history.pushState(null, '', '#' + t.id); } catch { location.hash = t.id; } }
-    const a = $(`#nav a[data-go="${t.id}"]`); a?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (HTTP) {
+      const want = pagePath(page);
+      if (push) { try { history.pushState(null, '', want); } catch { location.href = want; } }
+      else if (location.pathname !== want) { try { history.replaceState(null, '', want + location.search + location.hash); } catch { } }
+    } else if (push) { try { history.pushState(null, '', '#' + t.id); } catch { } }
+    $('#nav a[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 };
+/* the explainer and FAQ under each tool; build.py writes the same markup into every page for search engines */
+function renderArticle(p) {
+  let a = $('#seo');
+  if (!p.slug) { if (a) a.hidden = true; return; }
+  if (!a) { a = document.createElement('article'); a.id = 'seo'; a.className = 'band seo'; $('#app').after(a); }
+  a.hidden = false;
+  const ln = (s, cls) => { const r = pageBySlug(s); return r ? `<a href="${pagePath(r)}" data-slug="${esc(r.slug)}"${cls ? ` class="${cls}"` : ''}>${esc(r.name)}</a>` : ''; };
+  a.innerHTML = `<div class="wrap"><div class="seocols"><div><h2>About the ${esc(p.name)}</h2>${p.body}</div>${p.faq?.length ? `<div><h2>Questions</h2>${p.faq.map(([q, x]) => `<details><summary>${esc(q)}</summary><p>${x}</p></details>`).join('')}</div>` : ''}</div>${p.related?.length ? `<p class="rel"><b>Related:</b> ${p.related.map(s => ln(s, 'chip')).join(' ')}</p>` : ''}</div>`;
+}
+/* ---------- anonymous usage counts (GoatCounter: no cookies, no targets or inputs sent) ---------- */
+const Stats = (() => {
+  const queue = [], used = new Set();
+  const send = v => { const gc = window.goatcounter; if (gc && gc.count) gc.count(v); else queue.push(v); };
+  document.getElementById('gc')?.addEventListener('load', () => { while (queue.length) send(queue.shift()); });
+  return {
+    /* one count per page load: the landing page path (/, /dns-lookup/ ...) with the referring site */
+    visit() { const p = Router.page; send({ path: p ? pagePath(p) : '/', title: p?.name || 'tcping' }); },
+    /* one event per page per load, the first time someone actually uses the tool on it */
+    use(id) {
+      const p = Router.page?.tool === id ? Router.page : pageForTool(id);
+      const key = p ? p.slug : id; if (used.has(key)) return; used.add(key);
+      send({ path: 'tool: ' + (p?.name || id), title: p?.title || id, event: true });
+    }
+  };
+})();
+/* ---------- the "All tools" menu: opens on click or "/", filters as you type ---------- */
+function initMenu() {
+  const b = $('#menu-b'), m = $('#menu'), q = $('#menu-q'); if (!b || !m) return;
+  const filter = () => {
+    const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    $$('.dir li', m).forEach(li => { const p = pageBySlug(li.firstElementChild.dataset.slug); const hay = (p.name + ' ' + p.blurb + ' ' + p.title).toLowerCase(); li.hidden = !w.every(x => hay.includes(x)); });
+    $$('.dir>div', m).forEach(d => d.hidden = !$$('li:not([hidden])', d).length);
+  };
+  const open = on => { m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { q.value = ''; filter(); q.focus(); } };
+  b.addEventListener('click', () => open(m.hidden));
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') $('.dir li:not([hidden]) a', m)?.click(); if (e.key === 'Escape') { open(false); b.focus(); } });
+  document.addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); open(true); } else if (e.key === 'Escape' && !m.hidden) open(false); });
+  document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#menu, #menu-b')) open(false); });
+  m.addEventListener('click', e => { if (e.target.closest('a[data-slug]')) open(false); });
+}
 function boot() {
-  $('#app').innerHTML = TOOLS.map(t => `<section class="tool band" id="t-${t.id}" hidden aria-labelledby="h-${t.id}"><div class="wrap">${t.html}</div></section>`).join('');
-  $('#nav').innerHTML = TOOLS.filter(t => t.nav).map(t => `<a href="#${t.id}" data-go="${t.id}">${esc(t.nav)}</a>`).join('');
+  /* sections are filled the first time they are shown, so each page holds one tool (and one H1) */
+  $('#app').innerHTML = TOOLS.map(t => `<section class="tool band" id="t-${t.id}" hidden aria-labelledby="h-${t.id}"><div class="wrap"></div></section>`).join('');
+  initMenu();
   document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const s = e.target.closest('a[data-slug]');
+    if (s) { const p = pageBySlug(s.dataset.slug); if (!p) return; e.preventDefault(); Router.show(p.tool, { ...(p.q || {}), _p: '1' }, true, p); window.scrollTo({ top: 0 }); return; }
     const a = e.target.closest('a[data-go]'); if (!a) return;
-    e.preventDefault(); const id = a.dataset.go === 'home' ? 'tcping' : a.dataset.go;
-    Router.show(id, a.dataset.q ? Object.fromEntries(new URLSearchParams(a.dataset.q)) : {}, true); window.scrollTo({ top: 0 });
+    e.preventDefault();
+    Router.show(a.dataset.go, a.dataset.q ? Object.fromEntries(new URLSearchParams(a.dataset.q)) : {}, true); window.scrollTo({ top: 0 });
   });
-  const go = () => { const r = Router.parse(); Router.show(r.id, r.q); };
+  /* typing, submitting, picking an option, clicking a button or dropping a file inside a tool counts as using it */
+  for (const ev of ['submit', 'input', 'change', 'click', 'drop']) $('#app').addEventListener(ev, e => {
+    if (ev === 'click' && !e.target.closest('button, label, [data-p], [data-r], [data-q]')) return;
+    const sec = e.target.closest('section.tool'); if (sec && sec.id !== 't-home') Stats.use(sec.id.slice(2));
+  }, true);
+  const go = () => { const r = Router.parse(); Router.show(r.id, r.q, false, r.page); };
   window.addEventListener('hashchange', go); window.addEventListener('popstate', go);
   go();
+  Stats.visit();
 }
 /* small util: sortable table rendering */
 function sortRows(rows, key, dir) { return [...rows].sort((a, b) => { const x = a[key], y = b[key]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * dir; }); }

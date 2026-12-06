@@ -1,0 +1,10 @@
+{
+  "name": "tcping network tools",
+  "short_name": "tcping",
+  "description": "Free network tools: ping, DNS, IP, port and subnet tools in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1433",
+  "theme_color": "#0b1433",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
