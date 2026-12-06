@@ -46,7 +46,7 @@ async function run() {
   const d = domainOf($('#ml-q').value);
   if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.[a-z]{2,}$|^xn--/i.test(d)) return fail('Type a domain name, like example.com. An email address works too.');
   $('#ml-q').value = d;
-  Router.set('mail', { k: tab, q: d, s: tab === 'dkim' ? $('#ml-sel').value.trim() : '' });
+  Router.set('mail', { k: tab, q: d, s: tab === 'dkim' ? $('#ml-sel').value.trim() : '', run: '1' });
   const my = ++seq; out(`<p class="muted" style="margin-top:20px">Checking ${esc(d)}…</p>`);
   try {
     const h = await ({ mx: mx, spf: spf, dmarc: dmarc, dkim: dkim }[tab])(d);

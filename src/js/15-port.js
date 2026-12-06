@@ -43,7 +43,7 @@ async function run() {
   const ip = IP.parse(host);
   if (ip && PRIV.some(c => c.v === ip.v && IP.contains(c, { v: ip.v, n: ip.n, len: IP.bits(ip.v) }))) return show(`<div class="err" role="alert">${esc(host)} is a private address that only works inside your own network, so nobody on the internet can reach it. Check your public IP instead${$('#po-h').dataset.mine ? '' : ' (see <a href="/what-is-my-ip/">what is my IP</a>)'}.</div>`);
   if (!ip && !/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.[a-z]{2,}$/i.test(host)) return show(`<div class="err" role="alert">That doesn’t look like a host name or IP address.</div>`);
-  Router.set('port', { t: host, p: port });
+  Router.set('port', { t: host, p: port, run: '1' });
   busy = true; $('#po-go').disabled = true;
   const label = (host.includes(':') ? `[${host}]` : host) + ':' + port;
   show(`<p class="muted" style="margin-top:20px">Connecting to ${esc(label)} from three continents…</p>`);
