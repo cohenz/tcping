@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>tcping</ShortName>
+  <Description>Ping, DNS and IP tools: type a domain, host:port, IP, ASN or subnet</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="512" height="512" type="image/png">https://tcping.com/icon-512.png</Image>
+  <Url type="text/html" method="get" template="https://tcping.com/go/?q={searchTerms}"/>
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://tcping.com/opensearch.xml"/>
+</OpenSearchDescription>

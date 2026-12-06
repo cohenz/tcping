@@ -3,208 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tcping network toolbox</title>
-<meta name="description" content="Free network tools that run in your browser: global TCP ping from 50+ countries, ASN and peering lookup, DNS, subnet and CIDR tools, ACL and prefix-list tester, config diff, MTU stack and a private pcap viewer.">
-<meta name="theme-color" content="#0b1433">
-<meta property="og:title" content="tcping: free network toolbox">
-<meta property="og:description" content="Global TCP ping from 50+ countries, ASN and peering lookup, DNS, subnet, ACL and config tools, and a private pcap viewer. Runs in your browser.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="tcping">
-<meta property="og:url" content="https://tcping.com/">
-<meta property="og:image" content="https://tcping.com/og-image.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="tcping: free network toolbox. Global TCP ping, ASN and peering, DNS, subnets, ACL tester, config diff, MTU and a private pcap viewer.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="tcping: free network toolbox">
-<meta name="twitter:description" content="Global TCP ping from 50+ countries, ASN and peering lookup, DNS, subnet, ACL and config tools, and a private pcap viewer. Runs in your browser.">
-<meta name="twitter:image" content="https://tcping.com/og-image.jpg">
-<link rel="canonical" href="https://tcping.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"tcping","url":"https://tcping.com/","description":"Free network tools that run in your browser: global TCP ping from 50+ countries, ASN and peering lookup, DNS, subnet and CIDR tools, ACL and prefix-list tester, config diff, MTU stack and a private pcap viewer.","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/cohenz/tcping"}</script>
+<!--HEAD-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1033'/%3E%3Cg transform='translate(4 4) scale(.875)'%3E%3Cpath d='M23.9 22.1A14 14 0 0 1 23.9 41.9' fill='none' stroke='%23C9B8F5' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M31 15A24 24 0 0 1 31 49' fill='none' stroke='%239B7BEA' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M38 8A34 34 0 0 1 38 56' fill='none' stroke='%236A3FC4' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='32' r='7' fill='%23FF6B1A'/%3E%3Ccircle cx='56' cy='32' r='3.5' fill='%23FFA552'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a precise instrument panel for network engineers, calm and dense
-   IDEA a weather chart of the internet: latency is the weather, probes are the stations
-   PICTURE a dot-matrix world where each probe glows on the latency scale; every tool draws its live result large
-   COLOUR navy ground in both themes, ink white, latency scale blue to teal to yellow to red, red for failure
-   TYPE Red Hat Display 800 for titles and big figures, Red Hat Text for body, Red Hat Mono for addresses and configs
-   LAYOUT slim top bar with tool tabs; each tool: modest title, one command bar, then the big result; stacks on phones */
-:root{color-scheme:dark;--bg:#0b1433;--bg2:#0f1a40;--panel:#121f4d;--panel2:#18275c;--rule:#253671;--ink:#eef1ff;--mute:#a3afdc;--faint:#6f7cb0;--c0:#3b4fd8;--c1:#4fc1c6;--c2:#f7e463;--c3:#e8452c;--ok:#5fd39a;--bad:#ff6a52;--warn:#f7e463;--focus:#f7e463;--mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,3.6vw,42px)}
-h2{font-size:22px;margin-bottom:10px}
-h3{font-size:17px;margin-bottom:6px}
-p{margin:0 0 10px;max-width:70ch}
-a{color:var(--c1);text-underline-offset:3px}
-code,.mono{font-family:var(--mono);font-size:.94em}
-code{overflow-wrap:anywhere}
-.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-/* top bar */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-.topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px)}
-.logo{display:flex;align-items:center;gap:9px;font:800 21px/1 "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.03em;flex:none}
-.logo svg{width:32px;height:32px}
-.logo b{color:#FF6B1A;font-weight:800}
-.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;padding:10px 11px;border-radius:8px;white-space:nowrap}
-.nav a:hover{color:var(--ink);background:var(--panel)}
-.nav a[aria-current=page]{color:var(--bg);background:var(--ink)}
-/* tool heading */
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
-.head p{color:var(--mute);margin:8px 0 0}
-.tool[hidden]{display:none}
-/* controls */
-label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
-input,select,textarea,button{font:inherit;color:inherit}
-input[type=text],input[type=number],input[type=search],select,textarea{background:var(--bg2);border:1px solid var(--rule);border-radius:9px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
-textarea{font-family:var(--mono);font-size:14px;line-height:1.5;resize:vertical;min-height:180px;tab-size:2}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--rule);background:var(--panel);font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
-.btn:hover{background:var(--panel2)}
-.btn.go{background:var(--c2);color:#0b1433;border-color:var(--c2)}
-.btn.go:hover{background:#fff27f}
-.btn.small{min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
-.btn:disabled{opacity:.55;cursor:progress}
-.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px}
-.cmd input[type=text]{font:500 clamp(18px,2.2vw,22px)/1.2 var(--mono);border:0;background:transparent;min-height:52px}
-.cmd .btn.go{min-height:52px;font-size:17px;padding:0 26px}
-.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:12px}
-.opts>div{min-width:0}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:3px;gap:2px}
-.seg button{border:0;background:none;padding:0 12px;min-height:38px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:500;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--rule);background:var(--bg2);border-radius:99px;padding:0 12px;min-height:34px;cursor:pointer;font-size:14px;color:var(--mute)}
-.chip:hover{color:var(--ink)}
-.chip[aria-pressed=true]{border-color:var(--c1);color:var(--ink);background:color-mix(in srgb,var(--c1) 18%,var(--bg2))}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:18px}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px}
-.muted{color:var(--mute)}
-.small{font-size:14px}
-.note{font-size:14px;color:var(--mute)}
-.err{background:color-mix(in srgb,var(--bad) 16%,var(--panel));border:1px solid var(--bad);border-radius:10px;padding:10px 14px;margin:12px 0}
-.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-/* figures */
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 20px;margin:18px 0}
-.figs div{border-top:2px solid var(--rule);padding-top:8px}
-.figs b{display:block;font:800 clamp(24px,3vw,34px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
-.figs span{font-size:14px;color:var(--mute)}
-.figs b span{font-size:inherit;color:inherit}
-.figs b span.ok{color:var(--ok)}.figs b span.bad{color:var(--bad)}.figs b span.warn{color:var(--warn)}
-/* map */
-.fig{position:relative;min-height:300px}
-.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
-.mapbox{aspect-ratio:144/62;min-height:0;width:100%}
-.legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.legend .bar{height:10px;width:min(320px,60vw);border-radius:99px;background:linear-gradient(90deg,var(--c0),var(--c1),var(--c2),var(--c3))}
-svg text{font:13px "Red Hat Text",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-/* tables */
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:700;color:var(--mute);font-size:14px;border-bottom:1px solid var(--mute);white-space:nowrap}
-th button{all:unset;cursor:pointer}
-th button:focus-visible{outline:3px solid var(--focus)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.click{cursor:pointer}
-tr.click:hover td{background:var(--bg2)}
-tr.sel td{background:var(--panel2)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-pre{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:12px;overflow-x:auto;font:13px/1.5 var(--mono);margin:8px 0}
-details>summary{cursor:pointer;color:var(--mute);min-height:32px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-.drop{border:2px dashed var(--rule);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
-.drop.over{border-color:var(--c1);background:var(--panel)}
-.spark{display:inline-flex;gap:2px;align-items:end;height:18px;vertical-align:middle}
-.spark i{width:4px;border-radius:1px;background:var(--c1)}
-/* home cards */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px;margin-top:22px}
-.tiles a{display:block;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
-.tiles a:hover{background:var(--panel2)}
-.tiles b{font:800 18px/1.2 "Red Hat Display",sans-serif;display:block;margin-bottom:4px}
-.tiles span{font-size:14px;color:var(--mute)}
-.badge{font-size:12px;font-weight:700;color:var(--c1);margin-left:6px;white-space:nowrap}
-footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
-footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:18px}
-/* sister-project promo, in Pitzik's own look */
-.pz{padding-top:0}
-.pz .card{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:#F3F5F8;color:#0A1A4A;border:1px solid #E4E8EF;border-radius:14px;padding:18px 22px;font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
-.pz .eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4F5B72;margin-bottom:6px}
-.pz .brand{display:flex;flex-direction:column;gap:4px}
-.pz .brand svg{height:36px;width:auto}
-.pz .brand small{font-size:13px;color:#4F5B72}
-.pz p{margin:0;color:#0A1A4A;max-width:62ch}
-.pz .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}
-.pz .tags li{font-size:13px;font-weight:600;color:#1446C0;background:#E8F0FF;border-radius:99px;padding:2px 10px}
-.pz a.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:#0A1A4A;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
-.pz a.cta:hover{background:#1B2E6B}
-.pz a.cta:focus-visible{outline:3px solid #1446C0;outline-offset:2px}
-@media(max-width:800px){.pz .card{grid-template-columns:minmax(0,1fr)}.pz a.cta{justify-self:start}}
-footer .legal{max-width:1240px;margin:22px auto 0;padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
-footer .legal nav{display:flex;flex-wrap:wrap;gap:6px 18px}
-.diffline{font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:0 8px;border-radius:4px}
-.diffline.add{background:color-mix(in srgb,var(--ok) 20%,transparent)}
-.diffline.del{background:color-mix(in srgb,var(--bad) 22%,transparent)}
-.diffline.ctx{color:var(--mute)}
-.acl-line{font:13px/1.6 var(--mono);padding:2px 8px;border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
-.acl-line.hit{background:color-mix(in srgb,var(--c2) 22%,transparent);border-left-color:var(--c2)}
-.acl-line.shadow{border-left-color:var(--bad)}
-.acl-line.redund{border-left-color:var(--c1)}
-.acl-line .tag{font-family:"Red Hat Text",sans-serif;font-size:12px;font-weight:700;margin-left:10px}
-.bits{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin:10px 0}
-.bits.v6{grid-template-columns:repeat(32,minmax(0,1fr))}
-.bits i{height:28px;border-radius:3px;font:500 11px/28px var(--mono);text-align:center;font-style:normal;color:#0b1433}
-.bits i.net{background:var(--c1)}
-.bits i.host{background:var(--panel2);color:var(--mute)}
-.bits i.oct{margin-right:4px}
-input[type=range]{width:100%;accent-color:var(--c2);height:32px}
-.stackbar{display:flex;height:64px;border-radius:10px;overflow:hidden;margin:12px 0}
-.stackbar div{display:flex;align-items:center;justify-content:center;font:700 13px/1.1 "Red Hat Text",sans-serif;color:#0b1433;text-align:center;padding:0 2px;overflow:hidden;white-space:nowrap}
-.layers{display:flex;flex-direction:column;gap:6px}
-.layer{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--rule);border-radius:9px;padding:6px 8px 6px 12px}
-.layer i{width:14px;height:14px;border-radius:4px}
-.hex{font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto}
-.hex .hl{background:color-mix(in srgb,var(--c2) 35%,transparent);border-radius:2px}
-.tree{font:13px/1.6 var(--mono)}
-.tree details{margin-left:0}
-.tree details>summary{color:var(--ink);font-weight:500}
-.tree .f{padding-left:18px;color:var(--mute);overflow-wrap:anywhere}
-.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px}
-@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){
- .logo span{display:none}
- .cmd{grid-template-columns:minmax(0,1fr)}
- .cmd .btn.go{width:100%}
- table{font-size:13px}th,td{padding:6px 5px}
- .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}
- .bits i{height:22px;line-height:22px;font-size:9px}
- .hide-sm{display:none}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@keyframes ping{0%{r:4;opacity:.9}100%{r:16;opacity:0}}
-.pulse{animation:ping 1.4s ease-out infinite}
-</style>
+<link rel="stylesheet" href="{{ROOT}}assets/{{CSS}}">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table')?.rows[0]?.cells[i];c.dataset.l=h?h.textContent:''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="topin">
-<a class="logo" href="#" data-go="home" aria-label="tcping home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23.9 22.1A14 14 0 0 1 23.9 41.9" fill="none" stroke="#C9B8F5" stroke-width="4.5" stroke-linecap="round"/><path d="M31 15A24 24 0 0 1 31 49" fill="none" stroke="#9B7BEA" stroke-width="4.5" stroke-linecap="round"/><path d="M38 8A34 34 0 0 1 38 56" fill="none" stroke="#6A3FC4" stroke-width="4.5" stroke-linecap="round"/><circle cx="13" cy="32" r="7" fill="#FF6B1A"/><circle cx="56" cy="32" r="3.5" fill="#FFA552"/></svg><span>tc<b>ping</b></span></a>
-<nav class="nav" id="nav" aria-label="Tools"></nav>
+<a class="logo" href="/" data-slug="" aria-label="tcping home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23.9 22.1A14 14 0 0 1 23.9 41.9" fill="none" stroke="#C9B8F5" stroke-width="4.5" stroke-linecap="round"/><path d="M31 15A24 24 0 0 1 31 49" fill="none" stroke="#9B7BEA" stroke-width="4.5" stroke-linecap="round"/><path d="M38 8A34 34 0 0 1 38 56" fill="none" stroke="#6A3FC4" stroke-width="4.5" stroke-linecap="round"/><circle cx="13" cy="32" r="7" fill="#FF6B1A"/><circle cx="56" cy="32" r="3.5" fill="#FFA552"/></svg><span>tc<b>ping</b></span></a>
+<!--MENU-->
 </div></header>
 <main id="app">
 <!--TOOLS-->
 </main>
+<!--ARTICLE-->
 <aside class="band pz" aria-label="From the maker of tcping"><div class="card">
 <div class="brand"><svg class="pz-brand" viewBox="11 14 1033.73 438" role="img" aria-label="Pitzik"><defs><linearGradient id="pzhn" gradientUnits="userSpaceOnUse" x1="30" y1="440" x2="150" y2="110"><stop offset="0" stop-color="#0A1A4A"/><stop offset="1" stop-color="#1E3FA8"/></linearGradient><linearGradient id="pzhb" gradientUnits="userSpaceOnUse" x1="40" y1="330" x2="320" y2="30"><stop offset="0" stop-color="#1E6BFF"/><stop offset="1" stop-color="#0A84FF"/></linearGradient><linearGradient id="pzhr" gradientUnits="userSpaceOnUse" x1="11" y1="0" x2="268" y2="0"><stop offset="0" stop-color="#A855F7"/><stop offset=".4" stop-color="#8B5CF6"/><stop offset=".75" stop-color="#5A63F6" stop-opacity=".8"/><stop offset="1" stop-color="#1E6BFF" stop-opacity=".2"/></linearGradient><clipPath id="pzhc"><path d="M11 64A50 50 0 0 1 61 14H205C279 14 334 72 334 143C334 214 279 272 205 272H140V362L78.5 447.8V370.7A14 14 0 1 0 72.5 370.7V447.8L11 362Z"/></clipPath></defs><path fill="url(#pzhn)" d="M11 64A50 50 0 0 1 61 14H205C279 14 334 72 334 143C334 214 279 272 205 272H140V362L78.5 447.8V370.7A14 14 0 1 0 72.5 370.7V447.8L11 362Z"/><path fill="url(#pzhb)" d="M11 185V64A50 50 0 0 1 61 14H205C279 14 334 72 334 143C334 214 279 272 205 272H140C100 272 45 292 11 336V284C30 250 70 226 120 215V85C55 85 11 120 11 185Z"/><path fill="url(#pzhr)" d="M11 284C30 250 70 226 120 215C168 205 222 214 268 262C252 270 230 272 205 272H140C100 272 45 292 11 336Z" clip-path="url(#pzhc)"/><path fill="#FFFFFF" d="M129.57 91.43L221.43 143.57Q231 149 221.43 154.43L129.57 206.57Q120 212 120 201L120 97Q120 86 129.57 91.43Z"/><path fill="#0A1A4A" d="M452.74 263.23H427.18V324H385.95V154.72H452.74Q473 154.72 486.99 161.72Q500.97 168.71 507.96 181.01Q514.96 193.3 514.96 209.22Q514.96 223.93 508.21 236.11Q501.45 248.28 487.47 255.76Q473.48 263.23 452.74 263.23ZM473 209.22Q473 199.09 467.21 193.55Q461.43 188 449.61 188H427.18V230.44H449.61Q461.43 230.44 467.21 224.89Q473 219.35 473 209.22ZM580.55 189.45V324H539.31V189.45ZM688.33 289.04V324H667.35Q644.93 324 632.39 313.03Q619.85 302.06 619.85 277.22V223.69H603.45V189.45H619.85V156.65H661.09V189.45H688.09V223.69H661.09V277.7Q661.09 283.73 663.98 286.38Q666.87 289.04 673.62 289.04ZM752.72 290H811.07V324H706.66V291.21L762.6 223.45H707.14V189.45H809.87V222.24ZM832.77 153.28Q832.77 143.63 839.65 137.24Q846.52 130.85 857.37 130.85Q867.98 130.85 874.85 137.24Q881.72 143.63 881.72 153.28Q881.72 162.68 874.85 169.07Q867.98 175.46 857.37 175.46Q846.52 175.46 839.65 169.07Q832.77 162.68 832.77 153.28ZM877.87 189.45V324H836.63V189.45ZM992.89 324 951.89 267.57V324H910.66V145.56H951.89V244.18L992.65 189.45H1043.52L987.58 256.96L1044.01 324Z"/><path fill="#0A84FF" d="M535.45 153.28Q535.45 143.63 542.33 137.24Q549.2 130.85 560.05 130.85Q570.66 130.85 577.53 137.24Q584.4 143.63 584.4 153.28Q584.4 162.68 577.53 169.07Q570.66 175.46 560.05 175.46Q549.2 175.46 542.33 169.07Q535.45 162.68 535.45 153.28Z"/></svg>
 <small>The creator's multitool</small></div>
@@ -213,14 +28,14 @@ input[type=range]{width:100%;accent-color:var(--c2);height:32px}
 <ul class="tags" aria-label="Popular Pitzik tools"><li>Compress to size</li><li>Broadcast voice</li><li>Podcast mastering</li><li>Subtitles</li><li>Video to GIF</li></ul></div>
 <a class="cta" href="https://pitzik.com/?utm_source=tcping&amp;utm_medium=banner" rel="noopener" target="_blank">Try Pitzik free</a>
 </div></aside>
-<footer class="band"><div class="wrap cols">
-<div><b style="color:var(--ink)">Runs in your browser.</b> This site is a set of static files. Calculators, the config tools and the pcap viewer never send your data anywhere. Network tests go straight from your browser to free public services: <a href="https://globalping.io" rel="noopener">Globalping</a> by jsDelivr for probes around the world, <a href="https://stat.ripe.net" rel="noopener">RIPEstat</a> and <a href="https://www.peeringdb.com" rel="noopener">PeeringDB</a> for routing and peering, and Cloudflare and Google for DNS over HTTPS.</div>
-<div><b style="color:var(--ink)">No sign-up, no cookies, no ad networks.</b> We only count visits and which tools get used, anonymously (<a href="privacy.html">details</a>). The only promo is for Pitzik, our sister project. A few preferences and your recent targets stay in your own browser's storage. Globalping allows each visitor about 250 probe tests an hour without an account.</div>
+<footer class="band"><!--FOOTDIR--><div class="wrap cols">
+<div><b style="color:var(--ink)">Runs in your browser.</b> This site is a set of static files. Calculators, the config tools and the pcap viewer never send your data anywhere. Network tests go straight from your browser to free public services: <a href="https://globalping.io" rel="noopener">Globalping</a> by jsDelivr for probes around the world, <a href="https://stat.ripe.net" rel="noopener">RIPEstat</a> and <a href="https://www.peeringdb.com" rel="noopener">PeeringDB</a> for routing and peering, Cloudflare and Google for DNS over HTTPS, and <a href="https://www.ipify.org" rel="noopener">ipify</a> to show your own IP. The MAC vendor list (IEEE) is searched in your browser.</div>
+<div><b style="color:var(--ink)">No sign-up, no cookies, no ad networks.</b> We only count visits and which tools get used, anonymously (<a href="/privacy.html">details</a>). The only promo is for Pitzik, our sister project. A few preferences and your recent targets stay in your own browser's storage. Globalping allows each visitor about 250 probe tests an hour without an account.</div>
 <div><b style="color:var(--ink)">Open source, feedback welcome.</b> tcping is free and MIT-licensed. Read the code, report a bug or ask for a tool on <a href="https://github.com/cohenz/tcping" rel="noopener">GitHub</a>, or email <a href="mailto:info@tcping.com?subject=tcping%20feedback">info@tcping.com</a>.</div>
 <div><b style="color:var(--ink)">Fair use.</b> Test hosts you run or have permission to test. The measurement networks rate-limit and block abuse on their side. Results are best-effort and come with no warranty.</div>
 </div>
 <div class="legal"><span>&copy; 2026 tcping. Free, provided as is, with no warranty. Use at your own risk.</span>
-<nav aria-label="Legal and contact"><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy</a><a href="https://github.com/cohenz/tcping/issues/new" rel="noopener">Feedback</a><a href="https://github.com/cohenz/tcping" rel="noopener">Source</a><a href="mailto:info@tcping.com">info@tcping.com</a></nav></div>
+<nav aria-label="Legal and contact"><a href="/terms.html">Terms of use</a><a href="/privacy.html">Privacy</a><a href="https://github.com/cohenz/tcping/issues/new" rel="noopener">Feedback</a><a href="https://github.com/cohenz/tcping" rel="noopener">Source</a><a href="mailto:info@tcping.com">info@tcping.com</a></nav></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- Anonymous visit and tool-use counts. Code "tcping" = https://tcping.goatcounter.com (also in .htaccess CSP). -->
