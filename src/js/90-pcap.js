@@ -382,12 +382,12 @@ function render() {
 <div class="row" style="justify-content:space-between;margin-top:22px"><h2 style="margin:0;font-family:var(--mono);font-weight:500;font-size:18px;overflow-wrap:anywhere">${esc(P.name)}</h2><span class="note">Read locally, nothing uploaded</span></div>
 ${P.trunc ? `<p class="warn small">Showing the first 300,000 of ${fmtNum(P.trunc)} packets.</p>` : ''}
 <div class="figs">${fig(fmtNum(pk.length), 'packets')}${fig(last.t.toFixed(last.t < 10 ? 3 : 1) + ' s', 'duration')}${fig(fmtBytes(bytes), 'on the wire')}${fig(fmtNum(P.streams.length), 'TCP connections')}${fig(retr, 'retransmissions', retr ? 'warn' : '')}${fig(rst, 'resets', rst ? 'bad' : '')}</div>
-<div class="row" style="justify-content:space-between;align-items:end"><div class="seg" id="pc-tabs" role="tablist">${[['packets', 'Packets'], ['convs', 'Connections'], ['find', 'Findings'], ['protos', 'Protocols']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-pressed="${P.tab === k}" aria-selected="${P.tab === k}">${l}</button>`).join('')}</div></div>
+<div class="row" style="justify-content:space-between;align-items:end"><div class="seg" id="pc-tabs" role="group" aria-label="View">${[['packets', 'Packets'], ['convs', 'Connections'], ['find', 'Findings'], ['protos', 'Protocols']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${P.tab === k}">${l}</button>`).join('')}</div></div>
 <div id="pc-body" style="margin-top:14px"></div>`;
   body();
 }
 function body() {
-  $$('#pc-tabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.tab === P.tab); b.setAttribute('aria-selected', b.dataset.tab === P.tab); });
+  $$('#pc-tabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.tab === P.tab); });
   const B = $('#pc-body');
   if (P.tab === 'packets') {
     B.innerHTML = `<div class="row" style="align-items:end"><div style="flex:1 1 24em"><label for="pc-f">Display filter</label><input type="search" id="pc-f" class="mono" spellcheck="false" autocomplete="off" placeholder="tcp.port == 443 and not tcp.analysis.retransmission" value="${esc(P.filter || '')}"></div></div>

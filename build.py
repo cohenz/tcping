@@ -118,7 +118,7 @@ MENU = ('<nav class="nav" id="nav" aria-label="Popular tools">' + ''.join(link(b
 def article(p):
     if not p['slug']:
         return ''
-    out = [f'<article class="band seo" id="seo"><div class="wrap"><div class="seocols"><div><h2>About the {E(p["name"])}</h2>{p["body"]}</div>']
+    out = [f'<article class="band seo" id="seo" role="region" aria-label="About this tool"><div class="wrap"><div class="seocols"><div><h2>About the {E(p["name"])}</h2>{p["body"]}</div>']
     if p.get('faq'):
         out.append('<div><h2>Questions</h2>' + ''.join(f'<details><summary>{E(q)}</summary><p>{a}</p></details>' for q, a in p['faq']) + '</div>')
     out.append('</div>')

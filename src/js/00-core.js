@@ -289,6 +289,7 @@ const Router = {
     if (h1 && page.h1) { h1.textContent = page.h1; const lead = h1.nextElementSibling; if (lead && lead.tagName === 'P') { lead.dataset.orig ??= lead.textContent; lead.textContent = page.lead || lead.dataset.orig; } }
     if (changed) renderArticle(page);
     t.open?.(q || {});
+    UX.decorate(t.id);
     if (q && q.run) Stats.use(t.id);
     Router.cur = t.id;
     if (HTTP) {
@@ -296,14 +297,15 @@ const Router = {
       if (push) { try { history.pushState(null, '', want); } catch { location.href = want; } }
       else if (location.pathname !== want) { try { history.replaceState(null, '', want + location.search + location.hash); } catch { } }
     } else if (push) { try { history.pushState(null, '', '#' + t.id); } catch { } }
-    $('#nav a[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    { const n = $('#nav'), c = $('#nav a[aria-current]'); if (n && c) n.scrollLeft = c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2; }
+    UX.edges?.();
   }
 };
 /* the explainer and FAQ under each tool; build.py writes the same markup into every page for search engines */
 function renderArticle(p) {
   let a = $('#seo');
   if (!p.slug) { if (a) a.hidden = true; return; }
-  if (!a) { a = document.createElement('article'); a.id = 'seo'; a.className = 'band seo'; $('#app').after(a); }
+  if (!a) { a = document.createElement('article'); a.id = 'seo'; a.className = 'band seo'; a.setAttribute('role', 'region'); a.setAttribute('aria-label', 'About this tool'); $('#app').after(a); }
   a.hidden = false;
   const ln = (s, cls) => { const r = pageBySlug(s); return r ? `<a href="${pagePath(r)}" data-slug="${esc(r.slug)}"${cls ? ` class="${cls}"` : ''}>${esc(r.name)}</a>` : ''; };
   a.innerHTML = `<div class="wrap"><div class="seocols"><div><h2>About the ${esc(p.name)}</h2>${p.body}</div>${p.faq?.length ? `<div><h2>Questions</h2>${p.faq.map(([q, x]) => `<details><summary>${esc(q)}</summary><p>${x}</p></details>`).join('')}</div>` : ''}</div>${p.related?.length ? `<p class="rel"><b>Related:</b> ${p.related.map(s => ln(s, 'chip')).join(' ')}</p>` : ''}</div>`;
@@ -344,6 +346,7 @@ function boot() {
   /* sections are filled the first time they are shown, so each page holds one tool (and one H1) */
   $('#app').innerHTML = TOOLS.map(t => `<section class="tool band" id="t-${t.id}" hidden aria-labelledby="h-${t.id}"><div class="wrap"></div></section>`).join('');
   initMenu();
+  UX.edges = UX.navEdges();
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const s = e.target.closest('a[data-slug]');
