@@ -11,10 +11,10 @@ tool({
 <div id="sn-err"></div><div id="sn-out"><div class="panel" style="margin-top:20px"><div id="sn-top"></div><label for="sn-len" id="sn-lenl" style="margin-top:10px">Prefix length</label><input type="range" id="sn-len" min="0" max="32" value="24"></div><div id="sn-rest"></div></div>`,
   init(root) {
     $('#sn-form', root).addEventListener('submit', e => { e.preventDefault(); calc(true); });
-    $('#sn-q', root).addEventListener('input', () => calc(false, true));
+    $('#sn-q', root).addEventListener('input', () => calc(true, true));
     root.addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) { $('#sn-q').value = b.dataset.q; calc(true); } });
     root.addEventListener('input', e => {
-      if (e.target.id === 'sn-len') { const p = st.p; const len = +e.target.value; $('#sn-q').value = IP.fmt(p.v, p.addr) + '/' + len; calc(false); }
+      if (e.target.id === 'sn-len') { const p = st.p; const len = +e.target.value; $('#sn-q').value = IP.fmt(p.v, p.addr) + '/' + len; calc(true); }
       if (e.target.id === 'sn-split') { st.split = +e.target.value; renderSplit(); }
     });
   },

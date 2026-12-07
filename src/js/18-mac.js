@@ -43,6 +43,7 @@ const fmt = (hex, sep, n = 2) => hex.match(new RegExp(`.{1,${n}}`, 'g')).join(se
 let seq = 0;
 async function run() {
   const my = ++seq, list = extract($('#mc-q').value);
+  if (list.length && list.length <= 20 && $('#mc-q').value !== SAMPLE) Router.set('mac', { q: list.map(x => x.raw).join(',') });
   if (!list.length) { $('#mc-out').innerHTML = $('#mc-q').value.trim() ? `<div class="err" role="alert">No MAC addresses found. Try 00:1A:2B:3C:4D:5E, 001a.2b3c.4d5e or just the first six digits.</div>` : ''; $('#mc-one').innerHTML = ''; return; }
   if (!db) { $('#mc-out').innerHTML = `<p class="muted" style="margin-top:16px">Loading the IEEE vendor list (about 600 KB, once)…</p>`; try { await load(); } catch (e) { if (my === seq) $('#mc-out').innerHTML = `<div class="err" role="alert">Could not load the vendor list: ${esc(e.message)}. Check your connection and try again.</div>`; return; } }
   if (my !== seq) return;

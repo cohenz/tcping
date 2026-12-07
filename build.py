@@ -69,7 +69,7 @@ def head(p):
     return '\n'.join([
         f'<title>{E(t)}</title>',
         f'<meta name="description" content="{E(d)}">',
-        '<meta name="theme-color" content="#0b1433">',
+        '<meta name="theme-color" content="#fbf9ff">',
         f'<link rel="canonical" href="{E(u)}">',
         '<link rel="search" type="application/opensearchdescription+xml" title="tcping" href="/opensearch.xml">',
         '<link rel="manifest" href="/manifest.webmanifest">',
@@ -111,6 +111,9 @@ def directory(cls):
 
 MENU = ('<nav class="nav" id="nav" aria-label="Popular tools">' + ''.join(link(by[s]) for s in TOP) + '</nav>'
         '<button class="btn small menub" id="menu-b" type="button" aria-expanded="false" aria-controls="menu">All tools <kbd>/</kbd></button>'
+        '<button class="btn small themeb" id="theme-b" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">'
+        '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+        '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
         '</div><div class="menu" id="menu" hidden><div class="menuin"><input type="search" id="menu-q" placeholder="Find a tool: dns, mx, subnet, port…" aria-label="Find a tool" autocomplete="off" spellcheck="false">'
         + directory('dir') + '</div>')
 
@@ -118,7 +121,7 @@ MENU = ('<nav class="nav" id="nav" aria-label="Popular tools">' + ''.join(link(b
 def article(p):
     if not p['slug']:
         return ''
-    out = [f'<article class="band seo" id="seo"><div class="wrap"><div class="seocols"><div><h2>About the {E(p["name"])}</h2>{p["body"]}</div>']
+    out = [f'<article class="band seo" id="seo" role="region" aria-label="About this tool"><div class="wrap"><div class="seocols"><div><h2>About the {E(p["name"])}</h2>{p["body"]}</div>']
     if p.get('faq'):
         out.append('<div><h2>Questions</h2>' + ''.join(f'<details><summary>{E(q)}</summary><p>{a}</p></details>' for q, a in p['faq']) + '</div>')
     out.append('</div>')

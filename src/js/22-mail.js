@@ -46,7 +46,7 @@ async function run() {
   const d = domainOf($('#ml-q').value);
   if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.[a-z]{2,}$|^xn--/i.test(d)) return fail('Type a domain name, like example.com. An email address works too.');
   $('#ml-q').value = d;
-  Router.set('mail', { k: tab, q: d, s: tab === 'dkim' ? $('#ml-sel').value.trim() : '' });
+  Router.set('mail', { k: tab, q: d, s: tab === 'dkim' ? $('#ml-sel').value.trim() : '', run: '1' });
   const my = ++seq; out(`<p class="muted" style="margin-top:20px">Checking ${esc(d)}…</p>`);
   try {
     const h = await ({ mx: mx, spf: spf, dmarc: dmarc, dkim: dkim }[tab])(d);
@@ -171,13 +171,13 @@ async function dkim(d) {
   }));
   found.sort((a, b) => sels.indexOf(a.s) - sels.indexOf(b.s));
   if (!found.length) return `<ul class="checks">${item(want ? 'bad' : 'warn', want ? `No DKIM key at ${esc(want)}._domainkey.${esc(d)}.` : `None of the ${sels.length} common selectors has a key. The domain may still use DKIM with its own selector: find s= in the DKIM-Signature header of an email it sent, and type it above.`)}</ul>`;
-  return `<ul class="checks">${item('ok', `${found.length} DKIM key${found.length > 1 ? 's' : ''} found.`)}</ul>${found.map(f => { const ki = keyInfo(f.rec); return `<div class="panel" style="margin-top:12px"><h3 class="mono">${esc(f.s)}._domainkey.${esc(d)}</h3>${f.via ? `<p class="small muted">Delegated (CNAME) to ${esc(f.via)}</p>` : ''}
+  return `<ul class="checks">${item('ok', `${found.length} DKIM key${found.length > 1 ? 's' : ''} found.`)}</ul>${found.map(f => { const ki = keyInfo(f.rec); return `<div class="panel" style="margin-top:12px"><h2 class="h3 mono">${esc(f.s)}._domainkey.${esc(d)}</h2>${f.via ? `<p class="small muted">Delegated (CNAME) to ${esc(f.via)}</p>` : ''}
 <ul class="checks">${ki.revoked ? item('warn', 'Empty p= tag: this key has been revoked.') : item(ki.bits >= 2048 ? 'ok' : 'bad', `${esc(ki.k.toUpperCase())} key, about ${ki.bits} bits${ki.bits < 2048 && ki.k === 'rsa' ? ': weak, rotate to a 2048-bit key.' : '.'}`)}${ki.t.t && /y/.test(ki.t.t) ? item('warn', 't=y: testing mode, receivers may ignore signatures.') : ''}</ul>
 <div class="mono small muted" style="overflow-wrap:anywhere">${esc(f.rec)}</div></div>`; }).join('')}`;
 }
 /* ---------- generators ---------- */
 function genForm() {
-  if (tab === 'spfgen') return `<div class="split" style="margin-top:8px"><div class="panel"><h3>Who sends mail for your domain?</h3><div class="genl">${GEN.map(([n, v], i) => `<label class="ck"><input type="checkbox" data-g="${i}"> ${esc(n)}</label>`).join('')}
+  if (tab === 'spfgen') return `<div class="split" style="margin-top:8px"><div class="panel"><h2 class="h3">Who sends mail for your domain?</h2><div class="genl">${GEN.map(([n, v], i) => `<label class="ck"><input type="checkbox" data-g="${i}"> ${esc(n)}</label>`).join('')}
 <label class="ck"><input type="checkbox" id="g-mx" checked> This domain's own MX servers</label><label class="ck"><input type="checkbox" id="g-a"> The server in this domain's A record (your website)</label></div>
 <label for="g-ip" style="margin-top:12px">Your own server IPs or ranges, comma separated</label><input type="text" id="g-ip" placeholder="203.0.113.10, 2001:db8::/48" spellcheck="false">
 <label for="g-inc" style="margin-top:12px">Other includes, comma separated</label><input type="text" id="g-inc" placeholder="spf.example-service.com" spellcheck="false">
@@ -215,7 +215,7 @@ function gen() {
     rec = t.join('; '); host = '_dmarc';
     if (rua.some(r => !/@/.test(r))) notes.push('That report address does not look like an email address.');
   }
-  o.innerHTML = `<div class="panel"><h3>Your record</h3><table><tbody><tr><th scope="row">Type</th><td>TXT</td></tr><tr><th scope="row">Host / name</th><td class="mono">${esc(host)}</td></tr></tbody></table>
+  o.innerHTML = `<div class="panel"><h2 class="h3">Your record</h2><table><tbody><tr><th scope="row">Type</th><td>TXT</td></tr><tr><th scope="row">Host / name</th><td class="mono">${esc(host)}</td></tr></tbody></table>
 <pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(rec)}</pre><button class="btn go" data-cp="${esc(rec)}">Copy record</button>${notes.map(n => `<p class="small muted" style="margin-top:10px">${n}</p>`).join('')}</div>`;
 }
 }

@@ -344,7 +344,7 @@ tool({
   html: `
 <div class="head"><div><h1 id="h-pcap">Open a packet capture, privately</h1>
 <p>Drop a .pcap or .pcapng file. It is read by this page in your browser and never uploaded, so customer captures stay yours. Get the packet list, Wireshark-style filters, TCP handshake times, retransmissions and resets.</p></div></div>
-<div class="drop" id="pc-drop"><p style="margin:0 0 10px"><b style="color:var(--ink)">Drop a capture here</b> or</p><div class="row" style="justify-content:center"><label class="btn go" style="margin:0;color:#0b1433" for="pc-file">Choose file</label><input type="file" id="pc-file" accept=".pcap,.pcapng,.cap,.dmp,application/vnd.tcpdump.pcap" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="pc-sample">Open a sample capture</button></div><p class="note" style="margin:10px 0 0">Ethernet, VLAN, MPLS, PPPoE, Linux cooked and raw IP captures. Decodes IPv4, IPv6, ARP, TCP, UDP, ICMP, DNS, TLS server names and HTTP.</p></div>
+<div class="drop" id="pc-drop"><p style="margin:0 0 10px"><b style="color:var(--ink)">Drop a capture here</b> or</p><div class="row" style="justify-content:center"><label class="btn go" style="margin:0" for="pc-file">Choose file</label><input type="file" id="pc-file" accept=".pcap,.pcapng,.cap,.dmp,application/vnd.tcpdump.pcap" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="pc-sample">Open a sample capture</button></div><p class="note" style="margin:10px 0 0">Ethernet, VLAN, MPLS, PPPoE, Linux cooked and raw IP captures. Decodes IPv4, IPv6, ARP, TCP, UDP, ICMP, DNS, TLS server names and HTTP.</p></div>
 <div id="pc-out"></div>`,
   init(root) {
     const dz = $('#pc-drop', root);
@@ -382,12 +382,12 @@ function render() {
 <div class="row" style="justify-content:space-between;margin-top:22px"><h2 style="margin:0;font-family:var(--mono);font-weight:500;font-size:18px;overflow-wrap:anywhere">${esc(P.name)}</h2><span class="note">Read locally, nothing uploaded</span></div>
 ${P.trunc ? `<p class="warn small">Showing the first 300,000 of ${fmtNum(P.trunc)} packets.</p>` : ''}
 <div class="figs">${fig(fmtNum(pk.length), 'packets')}${fig(last.t.toFixed(last.t < 10 ? 3 : 1) + ' s', 'duration')}${fig(fmtBytes(bytes), 'on the wire')}${fig(fmtNum(P.streams.length), 'TCP connections')}${fig(retr, 'retransmissions', retr ? 'warn' : '')}${fig(rst, 'resets', rst ? 'bad' : '')}</div>
-<div class="row" style="justify-content:space-between;align-items:end"><div class="seg" id="pc-tabs" role="tablist">${[['packets', 'Packets'], ['convs', 'Connections'], ['find', 'Findings'], ['protos', 'Protocols']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-pressed="${P.tab === k}" aria-selected="${P.tab === k}">${l}</button>`).join('')}</div></div>
+<div class="row" style="justify-content:space-between;align-items:end"><div class="seg" id="pc-tabs" role="group" aria-label="View">${[['packets', 'Packets'], ['convs', 'Connections'], ['find', 'Findings'], ['protos', 'Protocols']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${P.tab === k}">${l}</button>`).join('')}</div></div>
 <div id="pc-body" style="margin-top:14px"></div>`;
   body();
 }
 function body() {
-  $$('#pc-tabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.tab === P.tab); b.setAttribute('aria-selected', b.dataset.tab === P.tab); });
+  $$('#pc-tabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.tab === P.tab); });
   const B = $('#pc-body');
   if (P.tab === 'packets') {
     B.innerHTML = `<div class="row" style="align-items:end"><div style="flex:1 1 24em"><label for="pc-f">Display filter</label><input type="search" id="pc-f" class="mono" spellcheck="false" autocomplete="off" placeholder="tcp.port == 443 and not tcp.analysis.retransmission" value="${esc(P.filter || '')}"></div></div>
