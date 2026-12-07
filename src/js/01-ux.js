@@ -67,5 +67,20 @@ const UX = (() => {
     n.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
     return upd;
   }
+  /* light by default; the moon button switches to dark and the choice stays in this browser (set early by shell.html) */
+  {
+    const b = document.getElementById('theme-b'), root = document.documentElement;
+    const meta = document.querySelector('meta[name=theme-color]');
+    const apply = dark => {
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      if (b) { b.setAttribute('aria-pressed', String(dark)); }
+      if (meta) meta.content = dark ? '#120a21' : '#fbf9ff';
+    };
+    apply(root.dataset.theme === 'dark');
+    if (b) b.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark'; apply(dark);
+      try { if (dark) localStorage.setItem('tcp-theme', 'dark'); else localStorage.removeItem('tcp-theme'); } catch { }
+    });
+  }
   return { decorate, navEdges, share, remember };
 })();

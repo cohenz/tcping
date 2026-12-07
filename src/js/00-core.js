@@ -19,11 +19,11 @@ async function copy(text, what = 'Copied') {
     let ok = false; try { ok = document.execCommand('copy'); } catch { } ta.remove(); toast(ok ? what : 'Copy blocked: select the text instead');
   }
 }
-/* latency colour scale: 0 ms blue -> 60 teal -> 150 yellow -> 300+ red */
+/* latency colour scale, from the logo: 0 ms violet -> 40 magenta -> 130 amber -> 280+ crimson (same as --l0..--l3 in app.css) */
 function latColor(ms) {
   if (ms == null || isNaN(ms)) return 'var(--bad)';
-  const stops = [[0, [59, 79, 216]], [40, [79, 193, 198]], [130, [247, 228, 99]], [280, [232, 69, 44]]];
-  if (ms >= 280) return 'rgb(232,69,44)';
+  const stops = [[0, [123, 79, 224]], [40, [192, 74, 159]], [130, [255, 165, 82]], [280, [163, 18, 58]]];
+  if (ms >= 280) return 'rgb(163,18,58)';
   for (let i = 1; i < stops.length; i++) if (ms <= stops[i][0]) {
     const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = (ms - a) / (b - a);
     return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * t)).join(',')})`;
@@ -197,7 +197,7 @@ function drawWorld(svg, points, opts = {}) {
   const W = svg.clientWidth || 800, H = svg.clientHeight || 340;
   const cw = W / WORLD.W, ch = H / WORLD.H, r = Math.max(1, Math.min(cw, ch) * 0.34);
   const X = lon => (lon + 180) / 360 * W, Y = lat => (WORLD.top - lat) / (WORLD.top - WORLD.bot) * H;
-  let g = '<g fill="#22336e">';
+  let g = '<g style="fill:var(--land)">';
   for (let y = 0; y < WORLD.H; y++) for (let x = 0; x < WORLD.W; x++) if (WORLD.bits[y * WORLD.W + x]) g += `<circle cx="${((x + .5) * cw).toFixed(1)}" cy="${((y + .5) * ch).toFixed(1)}" r="${r.toFixed(2)}"/>`;
   g += '</g>';
   const pr = Math.max(4, Math.min(8, W / 110));
@@ -205,14 +205,14 @@ function drawWorld(svg, points, opts = {}) {
   for (const p of pts) {
     if (p.lat == null) continue;
     const cx = X(p.lon).toFixed(1), cy = Y(Math.max(WORLD.bot, Math.min(WORLD.top, p.lat))).toFixed(1);
-    if (p.state === 'wait') g += `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="none" stroke="#a3afdc" stroke-width="1.5"/><circle class="pulse" cx="${cx}" cy="${cy}" r="4" fill="none" stroke="#a3afdc"/>`;
-    else if (p.state === 'fail') g += `<g stroke="#ff6a52" stroke-width="2.5" stroke-linecap="round"><path d="M${cx - pr} ${cy - pr}L${+cx + pr} ${+cy + pr}M${+cx + pr} ${cy - pr}L${cx - pr} ${+cy + pr}"/></g>`;
-    else g += `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${latColor(p.ms)}" stroke="#0b1433" stroke-width="1.5"><title>${esc(p.title || '')}</title></circle>`;
+    if (p.state === 'wait') g += `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="none" style="stroke:var(--mute)" stroke-width="1.5"/><circle class="pulse" cx="${cx}" cy="${cy}" r="4" fill="none" style="stroke:var(--mute)"/>`;
+    else if (p.state === 'fail') g += `<g style="stroke:var(--bad)" stroke-width="2.5" stroke-linecap="round"><path d="M${cx - pr} ${cy - pr}L${+cx + pr} ${+cy + pr}M${+cx + pr} ${cy - pr}L${cx - pr} ${+cy + pr}"/></g>`;
+    else g += `<circle cx="${cx}" cy="${cy}" r="${pr}" fill="${latColor(p.ms)}" style="stroke:var(--bg)" stroke-width="1.5"><title>${esc(p.title || '')}</title></circle>`;
   }
   if (opts.labels && W > 520) {
     for (const p of opts.labels) { if (p.lat == null) continue; const cx = X(p.lon), cy = Y(p.lat), right = cx < W * .75; g += `<text x="${cx + (right ? pr + 5 : -pr - 5)}" y="${cy + 4}" text-anchor="${right ? 'start' : 'end'}" font-weight="700">${esc(p.label)}</text>`; }
   }
-  if (!points.length && opts.empty) g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#a3afdc" style="font-size:15px">${esc(opts.empty)}</text>`;
+  if (!points.length && opts.empty) g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="font-size:15px;fill:var(--mute)">${esc(opts.empty)}</text>`;
   svg.innerHTML = g;
 }
 

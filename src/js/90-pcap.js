@@ -344,7 +344,7 @@ tool({
   html: `
 <div class="head"><div><h1 id="h-pcap">Open a packet capture, privately</h1>
 <p>Drop a .pcap or .pcapng file. It is read by this page in your browser and never uploaded, so customer captures stay yours. Get the packet list, Wireshark-style filters, TCP handshake times, retransmissions and resets.</p></div></div>
-<div class="drop" id="pc-drop"><p style="margin:0 0 10px"><b style="color:var(--ink)">Drop a capture here</b> or</p><div class="row" style="justify-content:center"><label class="btn go" style="margin:0;color:#0b1433" for="pc-file">Choose file</label><input type="file" id="pc-file" accept=".pcap,.pcapng,.cap,.dmp,application/vnd.tcpdump.pcap" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="pc-sample">Open a sample capture</button></div><p class="note" style="margin:10px 0 0">Ethernet, VLAN, MPLS, PPPoE, Linux cooked and raw IP captures. Decodes IPv4, IPv6, ARP, TCP, UDP, ICMP, DNS, TLS server names and HTTP.</p></div>
+<div class="drop" id="pc-drop"><p style="margin:0 0 10px"><b style="color:var(--ink)">Drop a capture here</b> or</p><div class="row" style="justify-content:center"><label class="btn go" style="margin:0" for="pc-file">Choose file</label><input type="file" id="pc-file" accept=".pcap,.pcapng,.cap,.dmp,application/vnd.tcpdump.pcap" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="pc-sample">Open a sample capture</button></div><p class="note" style="margin:10px 0 0">Ethernet, VLAN, MPLS, PPPoE, Linux cooked and raw IP captures. Decodes IPv4, IPv6, ARP, TCP, UDP, ICMP, DNS, TLS server names and HTTP.</p></div>
 <div id="pc-out"></div>`,
   init(root) {
     const dz = $('#pc-drop', root);

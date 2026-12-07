@@ -2,26 +2,26 @@
 {
 const pad = (x, b) => Math.ceil(x / b) * b;
 const LAYERS = {
-  pppoe: { name: 'PPPoE', c: '#9aa6d6', f: x => x + 8, note: 'PPPoE 6 + PPP 2 bytes' },
-  mpls: { name: 'MPLS label', c: '#b7c3ff', f: x => x + 4, note: '4 bytes per label' },
-  ipv4: { name: 'IP-in-IP (IPv4)', c: '#3b4fd8', f: x => x + 20, note: 'outer IPv4 20' },
-  ipv6: { name: 'IPv6 outer header', c: '#5a6ef0', f: x => x + 40, note: 'outer IPv6 40' },
-  gre: { name: 'GRE over IPv4', c: '#4fc1c6', f: x => x + 24, note: 'IPv4 20 + GRE 4' },
-  grekey: { name: 'GRE with key over IPv4', c: '#4fc1c6', f: x => x + 28, note: 'IPv4 20 + GRE 8' },
-  gre6: { name: 'GRE over IPv6', c: '#3fa7ac', f: x => x + 44, note: 'IPv6 40 + GRE 4' },
-  vxlan: { name: 'VXLAN over IPv4', c: '#7bd3a8', f: x => x + 50, note: 'IPv4 20 + UDP 8 + VXLAN 8 + inner Ethernet 14', l2: true },
-  vxlan6: { name: 'VXLAN over IPv6', c: '#5fbf90', f: x => x + 70, note: 'IPv6 40 + UDP 8 + VXLAN 8 + inner Ethernet 14', l2: true },
-  geneve: { name: 'GENEVE over IPv4 (no options)', c: '#9de0b8', f: x => x + 50, note: 'IPv4 20 + UDP 8 + GENEVE 8 + inner Ethernet 14', l2: true },
-  dot1q: { name: 'Inner 802.1Q tag', c: '#c8d0f5', f: x => x + 4, note: '4 bytes, for tagged frames inside an overlay' },
-  wg: { name: 'WireGuard over IPv4', c: '#f7e463', f: x => 20 + 8 + 16 + pad(x, 16) + 16, note: 'IPv4 20 + UDP 8 + header 16 + tag 16, payload padded to 16' },
-  wg6: { name: 'WireGuard over IPv6', c: '#e8d24f', f: x => 40 + 8 + 16 + pad(x, 16) + 16, note: 'IPv6 40 + UDP 8 + header 16 + tag 16, payload padded to 16' },
-  espgcm: { name: 'IPsec ESP tunnel, AES-GCM', c: '#f59a4c', f: x => 20 + 8 + 8 + pad(x + 2, 4) + 16, note: 'IPv4 20 + ESP 8 + IV 8 + trailer 2 + pad to 4 + ICV 16' },
-  espcbc: { name: 'IPsec ESP tunnel, AES-CBC + SHA-256', c: '#e8752c', f: x => 20 + 8 + 16 + pad(x + 2, 16) + 16, note: 'IPv4 20 + ESP 8 + IV 16 + trailer 2 + pad to 16 + ICV 16' },
-  espsha1: { name: 'IPsec ESP tunnel, AES-CBC + SHA-1', c: '#e8452c', f: x => 20 + 8 + 16 + pad(x + 2, 16) + 12, note: 'IPv4 20 + ESP 8 + IV 16 + trailer 2 + pad to 16 + ICV 12' },
-  esptgcm: { name: 'IPsec ESP transport, AES-GCM', c: '#f5b04c', f: x => 8 + 8 + pad(x - 20 + 2, 4) + 16 + 20, note: 'keeps the inner IPv4 header; ESP 8 + IV 8 + pad + ICV 16' },
-  natt: { name: 'NAT-T UDP (IPsec)', c: '#ffb3a6', f: x => x + 8, note: 'UDP 8 between outer IP and ESP' },
-  gtpu: { name: 'GTP-U over IPv4', c: '#c79bf2', f: x => x + 36, note: 'IPv4 20 + UDP 8 + GTP 8' },
-  lisp: { name: 'LISP over IPv4', c: '#d6b4ff', f: x => x + 36, note: 'IPv4 20 + UDP 8 + LISP 8' }
+  pppoe: { name: 'PPPoE', c: '#c9b8f5', f: x => x + 8, note: 'PPPoE 6 + PPP 2 bytes' },
+  mpls: { name: 'MPLS label', c: '#e0d6fb', f: x => x + 4, note: '4 bytes per label' },
+  ipv4: { name: 'IP-in-IP (IPv4)', c: '#a58bee', f: x => x + 20, note: 'outer IPv4 20' },
+  ipv6: { name: 'IPv6 outer header', c: '#b9a2f3', f: x => x + 40, note: 'outer IPv6 40' },
+  gre: { name: 'GRE over IPv4', c: '#f4b6d2', f: x => x + 24, note: 'IPv4 20 + GRE 4' },
+  grekey: { name: 'GRE with key over IPv4', c: '#f4b6d2', f: x => x + 28, note: 'IPv4 20 + GRE 8' },
+  gre6: { name: 'GRE over IPv6', c: '#eb9cc0', f: x => x + 44, note: 'IPv6 40 + GRE 4' },
+  vxlan: { name: 'VXLAN over IPv4', c: '#9fd8c9', f: x => x + 50, note: 'IPv4 20 + UDP 8 + VXLAN 8 + inner Ethernet 14', l2: true },
+  vxlan6: { name: 'VXLAN over IPv6', c: '#7fcab6', f: x => x + 70, note: 'IPv6 40 + UDP 8 + VXLAN 8 + inner Ethernet 14', l2: true },
+  geneve: { name: 'GENEVE over IPv4 (no options)', c: '#bfe6dc', f: x => x + 50, note: 'IPv4 20 + UDP 8 + GENEVE 8 + inner Ethernet 14', l2: true },
+  dot1q: { name: 'Inner 802.1Q tag', c: '#d9d3e8', f: x => x + 4, note: '4 bytes, for tagged frames inside an overlay' },
+  wg: { name: 'WireGuard over IPv4', c: '#ffd19e', f: x => 20 + 8 + 16 + pad(x, 16) + 16, note: 'IPv4 20 + UDP 8 + header 16 + tag 16, payload padded to 16' },
+  wg6: { name: 'WireGuard over IPv6', c: '#ffc07a', f: x => 40 + 8 + 16 + pad(x, 16) + 16, note: 'IPv6 40 + UDP 8 + header 16 + tag 16, payload padded to 16' },
+  espgcm: { name: 'IPsec ESP tunnel, AES-GCM', c: '#ffa552', f: x => 20 + 8 + 8 + pad(x + 2, 4) + 16, note: 'IPv4 20 + ESP 8 + IV 8 + trailer 2 + pad to 4 + ICV 16' },
+  espcbc: { name: 'IPsec ESP tunnel, AES-CBC + SHA-256', c: '#ff8a4c', f: x => 20 + 8 + 16 + pad(x + 2, 16) + 16, note: 'IPv4 20 + ESP 8 + IV 16 + trailer 2 + pad to 16 + ICV 16' },
+  espsha1: { name: 'IPsec ESP tunnel, AES-CBC + SHA-1', c: '#ff7a3d', f: x => 20 + 8 + 16 + pad(x + 2, 16) + 12, note: 'IPv4 20 + ESP 8 + IV 16 + trailer 2 + pad to 16 + ICV 12' },
+  esptgcm: { name: 'IPsec ESP transport, AES-GCM', c: '#ffbe85', f: x => 8 + 8 + pad(x - 20 + 2, 4) + 16 + 20, note: 'keeps the inner IPv4 header; ESP 8 + IV 8 + pad + ICV 16' },
+  natt: { name: 'NAT-T UDP (IPsec)', c: '#ffcfb8', f: x => x + 8, note: 'UDP 8 between outer IP and ESP' },
+  gtpu: { name: 'GTP-U over IPv4', c: '#d7a6ef', f: x => x + 36, note: 'IPv4 20 + UDP 8 + GTP 8' },
+  lisp: { name: 'LISP over IPv4', c: '#e6c3f6', f: x => x + 36, note: 'IPv4 20 + UDP 8 + LISP 8' }
 };
 const PRESETS = {
   'GRE over IPsec (DMVPN)': [1500, ['espcbc', 'gre']],
@@ -76,7 +76,7 @@ function run(layers = true) {
   const ipMtu = x;
   const mss4 = ipMtu - 40, mss6 = ipMtu - 60;
   const total = M;
-  const bar = [...seg.map(g => `<div style="flex:${g.b} 1 0;background:${LAYERS[g.k].c}" title="${esc(LAYERS[g.k].name)}: ${g.b} bytes">${g.b}</div>`), `<div style="flex:${ipMtu} 1 0;background:var(--ink)">inner IP ${ipMtu}</div>`, ...(slack ? [`<div style="flex:${slack} 1 0;background:var(--panel2);color:var(--mute)" title="unused because of cipher padding">${slack}</div>`] : [])];
+  const bar = [...seg.map(g => `<div style="flex:${g.b} 1 0;background:${LAYERS[g.k].c}" title="${esc(LAYERS[g.k].name)}: ${g.b} bytes">${g.b}</div>`), `<div style="flex:${ipMtu} 1 0;background:var(--ink);color:var(--bg)">inner IP ${ipMtu}</div>`, ...(slack ? [`<div style="flex:${slack} 1 0;background:var(--panel2);color:var(--mute)" title="unused because of cipher padding">${slack}</div>`] : [])];
   void total;
   $('#mt-out').innerHTML = `
 <div class="figs" style="margin-top:0"><div><b style="font-size:clamp(34px,5vw,56px)">${ipMtu}</b><span>largest inner IP packet (ip mtu)</span></div>

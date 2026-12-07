@@ -6,10 +6,14 @@
 /* VOICE work: a precise instrument panel for network engineers, calm and dense
    IDEA a weather chart of the internet: latency is the weather, probes are the stations
    PICTURE a dot-matrix world where each probe glows on the latency scale; every tool draws its live result large
-   COLOUR navy ground in both themes, ink white, latency scale blue to teal to yellow to red, red for failure
+   COLOUR see below: the logo's purples and orange on a light ground, latency scale violet to magenta to orange to red
    TYPE Red Hat Display 800 for titles and big figures, Red Hat Text for body, Red Hat Mono for addresses and configs
    LAYOUT slim top bar with tool tabs; each tool: modest title, one command bar, then the big result; stacks on phones */
-:root{color-scheme:dark;--bg:#0b1433;--bg2:#0f1a40;--panel:#121f4d;--panel2:#18275c;--rule:#253671;--ink:#eef1ff;--mute:#a3afdc;--faint:#6f7cb0;--c0:#3b4fd8;--c1:#4fc1c6;--c2:#f7e463;--c3:#e8452c;--ok:#5fd39a;--bad:#ff6a52;--warn:#f7e463;--focus:#f7e463;--mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* COLOUR (Dec 2026) taken from the logo: light lavender-white page, ink purple text, violet links and focus,
+   Signal Orange for the one action that matters on each screen. Dark mode (toggle in the top bar) is the Night variant.
+   --c1 accent (violet) · --c2 the "hit" (orange) · --c2t orange that is dark enough for text · --l0..l3 latency scale */
+:root{color-scheme:light;--bg:#fbf9ff;--bg2:#fff;--panel:#fff;--panel2:#f3eefd;--rule:#e3daf6;--ink:#1e1033;--mute:#5e5079;--faint:#9a8fb5;--c0:#6a3fc4;--c1:#6a3fc4;--c2:#ff6b1a;--c2t:#b5470d;--c3:#d3263a;--l0:#7b4fe0;--l1:#c04a9f;--l2:#ffa552;--l3:#a3123a;--ok:#127a45;--bad:#c4321f;--warn:#9a5200;--focus:#6a3fc4;--go:#ff6b1a;--go2:#ff8a3d;--on-go:#1e1033;--land:#e2d8f7;--shadow:0 18px 40px rgba(30,16,51,.14);--card-shadow:0 1px 2px rgba(30,16,51,.05);--arc1:#6a3fc4;--arc2:#9b7bea;--arc3:#c9b8f5;--word:#e85a10;--mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html[data-theme=dark]{color-scheme:dark;--bg:#120a21;--bg2:#180e2c;--panel:#1d1233;--panel2:#291a47;--rule:#3a2a60;--ink:#f4efff;--mute:#b8aadb;--faint:#7d6ea3;--c0:#9b7bea;--c1:#a88bf0;--c2:#ff6b1a;--c2t:#ffa552;--ok:#4fd08f;--bad:#ff7062;--warn:#ffb55c;--focus:#ffa552;--land:#2b1d4a;--shadow:0 18px 40px rgba(0,0,0,.5);--card-shadow:none;--arc1:#c9b8f5;--arc2:#9b7bea;--arc3:#6a3fc4;--word:#ff6b1a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -28,11 +32,12 @@ code{overflow-wrap:anywhere}
 .topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px)}
 .logo{display:flex;align-items:center;gap:9px;font:800 21px/1 "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.03em;flex:none}
 .logo svg{width:32px;height:32px}
-.logo b{color:#FF6B1A;font-weight:800}
+.logo svg path:nth-of-type(1){stroke:var(--arc1)}.logo svg path:nth-of-type(2){stroke:var(--arc2)}.logo svg path:nth-of-type(3){stroke:var(--arc3)}
+.logo b{color:var(--word);font-weight:800}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
 .nav::-webkit-scrollbar{display:none}
 .nav a{flex:none;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;padding:10px 11px;border-radius:8px;white-space:nowrap}
-.nav a:hover{color:var(--ink);background:var(--panel)}
+.nav a:hover{color:var(--ink);background:var(--panel2)}
 .nav a[aria-current=page]{color:var(--bg);background:var(--ink)}
 /* tool heading */
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
@@ -46,11 +51,12 @@ textarea{font-family:var(--mono);font-size:14px;line-height:1.5;resize:vertical;
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--rule);background:var(--panel);font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .btn:hover{background:var(--panel2)}
-.btn.go{background:var(--c2);color:#0b1433;border-color:var(--c2)}
-.btn.go:hover{background:#fff27f}
+.btn.go{background:var(--go);color:var(--on-go);border-color:var(--go)}
+.btn.go:hover{background:var(--go2);border-color:var(--go2)}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
 .btn:disabled{opacity:.55;cursor:progress}
-.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px;box-shadow:var(--card-shadow)}
+.cmd:focus-within{border-color:var(--c1)}
 .cmd input[type=text]{font:500 clamp(18px,2.2vw,22px)/1.2 var(--mono);border:0;background:transparent;min-height:52px}
 .cmd .btn.go{min-height:52px;font-size:17px;padding:0 26px}
 .opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:12px}
@@ -64,7 +70,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chip[aria-pressed=true]{border-color:var(--c1);color:var(--ink);background:color-mix(in srgb,var(--c1) 18%,var(--bg2))}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:18px}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px;box-shadow:var(--card-shadow)}
 .muted{color:var(--mute)}
 .small{font-size:14px}
 .note{font-size:14px;color:var(--mute)}
@@ -72,7 +78,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 /* figures */
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 20px;margin:18px 0}
-.figs div{border-top:2px solid var(--rule);padding-top:8px}
+.figs div{border-top:2px solid var(--arc3);padding-top:8px}
 .figs b{display:block;font:800 clamp(24px,3vw,34px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
 .figs span{font-size:14px;color:var(--mute)}
 .figs b span{font-size:inherit;color:inherit}
@@ -82,7 +88,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .mapbox{aspect-ratio:144/62;min-height:0;width:100%}
 .legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.legend .bar{height:10px;width:min(320px,60vw);border-radius:99px;background:linear-gradient(90deg,var(--c0),var(--c1),var(--c2),var(--c3))}
+.legend .bar{height:10px;width:min(320px,60vw);border-radius:99px;background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2),var(--l3))}
 svg text{font:13px "Red Hat Text",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 /* tables */
 .scroll{overflow-x:auto}
@@ -107,8 +113,8 @@ details>summary{cursor:pointer;color:var(--mute);min-height:32px}
 .spark i{width:4px;border-radius:1px;background:var(--c1)}
 /* home cards */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px;margin-top:22px}
-.tiles a{display:block;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
-.tiles a:hover{background:var(--panel2)}
+.tiles a{display:block;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);text-decoration:none;color:var(--ink);box-shadow:var(--card-shadow);transition:border-color .15s,background .15s}
+.tiles a:hover{background:var(--panel2);border-color:var(--c1)}
 .tiles b{font:800 18px/1.2 "Red Hat Display",sans-serif;display:block;margin-bottom:4px}
 .tiles span{font-size:14px;color:var(--mute)}
 .badge{font-size:12px;font-weight:700;color:var(--c1);margin-left:6px;white-space:nowrap}
@@ -135,19 +141,19 @@ footer .legal nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .diffline.del{background:color-mix(in srgb,var(--bad) 22%,transparent)}
 .diffline.ctx{color:var(--mute)}
 .acl-line{font:13px/1.6 var(--mono);padding:2px 8px;border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
-.acl-line.hit{background:color-mix(in srgb,var(--c2) 22%,transparent);border-left-color:var(--c2)}
+.acl-line.hit{background:color-mix(in srgb,var(--c2) 13%,transparent);border-left-color:var(--c2)}
 .acl-line.shadow{border-left-color:var(--bad)}
 .acl-line.redund{border-left-color:var(--c1)}
 .acl-line .tag{font-family:"Red Hat Text",sans-serif;font-size:12px;font-weight:700;margin-left:10px}
 .bits{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin:10px 0}
 .bits.v6{grid-template-columns:repeat(32,minmax(0,1fr))}
-.bits i{height:28px;border-radius:3px;font:500 11px/28px var(--mono);text-align:center;font-style:normal;color:#0b1433}
-.bits i.net{background:var(--c1)}
+.bits i{height:28px;border-radius:3px;font:500 11px/28px var(--mono);text-align:center;font-style:normal;color:#1e1033}
+.bits i.net{background:var(--c1);color:var(--bg)}
 .bits i.host{background:var(--panel2);color:var(--mute)}
 .bits i.oct{margin-right:4px}
-input[type=range]{width:100%;accent-color:var(--c2);height:32px}
+input[type=range]{width:100%;accent-color:var(--c1);height:32px}
 .stackbar{display:flex;height:64px;border-radius:10px;overflow:hidden;margin:12px 0}
-.stackbar div{display:flex;align-items:center;justify-content:center;font:700 13px/1.1 "Red Hat Text",sans-serif;color:#0b1433;text-align:center;padding:0 2px;overflow:hidden;white-space:nowrap}
+.stackbar div{display:flex;align-items:center;justify-content:center;font:700 13px/1.1 "Red Hat Text",sans-serif;color:#1e1033;text-align:center;padding:0 2px;overflow:hidden;white-space:nowrap}
 .layers{display:flex;flex-direction:column;gap:6px}
 .layer{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--rule);border-radius:9px;padding:6px 8px 6px 12px}
 .layer i{width:14px;height:14px;border-radius:4px}
@@ -175,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--c2);height:32px}
 .top{position:sticky}
 .menub{flex:none}
 .menub kbd{font:500 12px var(--mono);border:1px solid var(--rule);border-radius:4px;padding:0 5px;color:var(--mute)}
-.menu{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:0 18px 40px rgba(0,0,0,.45);max-height:calc(100vh - 70px);overflow:auto}
+.menu{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:var(--shadow);max-height:calc(100vh - 70px);overflow:auto}
 .menu[hidden]{display:none}
 .menuin{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 22px}
 .menuin input{margin-bottom:14px}
@@ -184,13 +190,13 @@ input[type=range]{width:100%;accent-color:var(--c2);height:32px}
 .dir ul{list-style:none;margin:0;padding:0}
 .dir li[hidden],.dir>div[hidden]{display:none}
 .dir a{display:block;padding:5px 0;color:var(--ink);text-decoration:none}
-.dir a:hover,.dir a[aria-current=page]{color:var(--c2)}
+.dir a:hover,.dir a[aria-current=page]{color:var(--c2t)}
 /* home */
 .hero{max-width:860px;margin:clamp(6px,3vw,30px) auto 10px;text-align:center}
 .hero h1{font-size:clamp(32px,5vw,54px)}
 .hero>p{margin:12px auto 20px;color:var(--mute);max-width:60ch}
 .hero .chips{justify-content:center}
-.chip.first{border-color:var(--c2);color:var(--ink)}
+.chip.first{border-color:var(--go);color:var(--ink)}
 .homecats{margin-top:30px;display:grid;gap:26px}
 .homecats .tiles{margin-top:10px}
 /* explainer under each tool */
@@ -208,9 +214,9 @@ input[type=range]{width:100%;accent-color:var(--c2);height:32px}
 .footdir .dir a{color:var(--mute);padding:3px 0}
 /* what is my ip */
 .ipcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px;margin:6px 0 10px}
-.ipcard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;display:grid;gap:6px;justify-items:start}
+.ipcard{background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--card-shadow);padding:16px 18px;display:grid;gap:6px;justify-items:start}
 .ipcard>span{color:var(--mute);font-size:14px}
-.ipcard b{font:500 clamp(22px,3.2vw,36px)/1.15 var(--mono);overflow-wrap:anywhere;color:var(--c2)}
+.ipcard b{font:500 clamp(22px,3.2vw,36px)/1.15 var(--mono);overflow-wrap:anywhere;color:var(--c2t)}
 .ipcard b.muted{color:var(--mute);font-size:20px}
 .panel table th{white-space:nowrap}
 /* port checker */
@@ -230,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--c2);height:32px}
 .spfn:last-child{border-bottom:0}
 .genl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:2px 14px}
 label.ck{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:36px;margin:0;cursor:pointer}
-label.ck input{width:18px;height:18px;accent-color:var(--c2)}
+label.ck input{width:18px;height:18px;accent-color:var(--c1)}
 @media(max-width:600px){.menub kbd{display:none}}
 /* ---------- polish pass (Dec 2026) ---------- */
 .h3{font-size:17px;margin-bottom:6px}
@@ -239,7 +245,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--c2)}
 .head .share:hover{color:var(--ink)}
 .head .share svg{flex:none}
 /* live request: the echo arcs ripple outward and a slim bar runs under the top bar */
-.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--c1),var(--c2),transparent);background-size:40% 100%;background-repeat:no-repeat;opacity:0;transition:opacity .25s}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--c1),var(--go),transparent);background-size:40% 100%;background-repeat:no-repeat;opacity:0;transition:opacity .25s}
 .net .top::after{opacity:1;animation:tc-scan 1.1s linear infinite}
 @keyframes tc-scan{from{background-position:-40% 0}to{background-position:140% 0}}
 .net .logo svg path{animation:tc-echo 1.2s ease-in-out infinite}
@@ -265,3 +271,9 @@ label.ck input{width:18px;height:18px;accent-color:var(--c2)}
 @media (prefers-reduced-motion:reduce){.net .top::after{animation:none;background-size:100% 100%}.net .logo svg path{animation:none}}
 .nav{position:relative}
 @media (max-width:560px){.legend{gap:8px;font-size:13px;flex-wrap:nowrap;white-space:nowrap}.legend .bar{width:auto;flex:1;min-width:90px}}
+/* theme switch (light by default, choice kept in this browser) */
+.themeb{flex:none;width:44px;padding:0}
+.themeb svg{width:18px;height:18px}
+.themeb .moon{display:block}.themeb .sun{display:none}
+html[data-theme=dark] .themeb .moon{display:none}html[data-theme=dark] .themeb .sun{display:block}
+::selection{background:color-mix(in srgb,var(--c1) 28%,transparent)}
