@@ -238,6 +238,8 @@ const Router = {
     try { cmd = decodeURIComponent(cmd); } catch { }
     cmd = cmd.trim().replace(/^\/+|\/+$/g, '');
     if (!cmd || /^index\.html?$/i.test(cmd) || /^404\.html?$/i.test(cmd)) return null;
+    /* a missing file (robots.txt, wp-login.php, favicon.ico …) is not a target: never start a test for it */
+    if (/\.(txt|xml|html?|php|asp|aspx|jsp|js|css|json|ico|png|jpe?g|gif|svg|webp|map|env|ini|bak|zip|gz|webmanifest)$/i.test(cmd)) return null;
     if (/^AS\d+(\s*[,+& ]\s*AS?\d+)?$/i.test(cmd)) return { id: 'lookup', q: { q: cmd.replace(/[+&,]/g, ' ') } };
     if (/^[0-9a-f:.]+\/\d{1,3}$/i.test(cmd) && IP.cidr(cmd)) return { id: 'subnet', q: { q: cmd } };
     if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(cmd) && TOOLS.some(t => t.id === 'mac')) return { id: 'mac', q: { q: cmd } };
