@@ -13,6 +13,11 @@
   <a href="https://tcping.com"><b>tcping.com</b></a>
 </p>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home.png" alt="The tcping.com home page: every tool on one screen, grouped in drawers">
+</picture>
+
 ![The global TCP ping tool on tcping.com](docs/screenshots/tcping.png)
 
 ## Tools
