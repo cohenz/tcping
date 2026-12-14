@@ -74,6 +74,8 @@ python3 -m http.server -d dist 8000
 
 Then open http://localhost:8000. The offline tools also work when you open `dist/index.html` directly.
 
+To check that every tool still works after a change, run `tests/run.sh` (needs Node.js and Playwright). It runs each tool's main flow with the outside services mocked and the live CSP enforced, in light and dark mode, then tests navigation, search, the tool drawer, share links and every internal link.
+
 To add a page or tool, add an entry to `src/catalog.py` (URL, title, explainer, FAQ) and, for a new tool, a file in `src/js/`. The build writes one page per entry plus `sitemap.xml`.
 
 To host it, upload everything in `dist/` to any static web host, including the hidden `.htaccess` file. On Apache or LiteSpeed, `.htaccess` turns on HTTPS, the address-bar commands and a strict Content Security Policy. On other hosts, send every unknown path to `index.html` to keep the address-bar commands working.
@@ -90,6 +92,7 @@ src/js/NN-*.js      one file per tool, joined in order (00-core.js holds shared 
 src/mask.hex        the dotted world map, as a bitmask
 src/pages/          terms and privacy pages
 src/static/         .htaccess, robots.txt, opensearch.xml, manifest, social image, data/oui.txt
+tests/              browser checks for every tool (tests/run.sh)
 tools/update_oui.py refreshes the MAC vendor list from the IEEE registry
 ```
 

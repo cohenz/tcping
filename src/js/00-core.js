@@ -247,7 +247,7 @@ const Router = {
     if (/^AS\d+(\s*[,+& ]\s*AS?\d+)?$/i.test(cmd)) return { id: 'lookup', q: { q: cmd.replace(/[+&,]/g, ' ') } };
     if (/^[0-9a-f:.]+\/\d{1,3}$/i.test(cmd) && IP.cidr(cmd)) return { id: 'subnet', q: { q: cmd } };
     if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(cmd) && TOOLS.some(t => t.id === 'mac')) return { id: 'mac', q: { q: cmd } };
-    if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd } };
+    if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd }, page: pageBySlug('ip-lookup') };
     if (/^\[?[0-9a-z.:-]+\]?(:\d{1,5})?$/i.test(cmd) && /[a-z0-9]\.[a-z]{2,}|\]/i.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     if (/^[0-9.]+:\d{1,5}$/.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     return null;

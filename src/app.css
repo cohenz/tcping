@@ -327,7 +327,7 @@ html[data-page=tool] .head p{margin-top:6px;font-size:15px}
 .side a[aria-current=page] .ic{color:var(--bg)}
 .side .sidehome{font-weight:700;margin-bottom:2px}
 .side .sidehome .ic{width:16px;height:16px;color:var(--c1)}
-@media (min-width:1100px) and (max-height:820px){.side a{min-height:22px;font-size:13.5px}.side h2{margin:8px 8px 3px}.side{padding-top:6px}}
+@media (min-width:1100px) and (max-height:1040px){.side a{min-height:22px;font-size:13.5px}.side h2{margin:9px 8px 3px}html[data-page=tool] .side{padding-top:6px}}
 /* narrower screens: intro on top, board below */
 @media (max-width:1100px){
  .hm{grid-template-columns:minmax(0,1fr)}
@@ -356,4 +356,4 @@ html[data-page=tool] .head p{margin-top:6px;font-size:15px}
  .kinds{display:none}
 }
 @media (max-width:600px){.logo span{display:inline}.menub span{display:none}.menub{width:44px;padding:0;justify-content:center}}
-@media (min-width:1100px) and (max-height:760px){.side a{min-height:19.5px;font-size:13px}.side li a .ic{width:15px;height:15px}.side h2{margin:7px 8px 2px;font-size:11px}.side .sidehome{display:none}}
+@media (min-width:1100px) and (max-height:840px){.side a{min-height:19px;font-size:13px}.side li a .ic{width:15px;height:15px}.side h2{margin:6px 8px 2px;font-size:11px}html[data-page=tool] .side{padding-top:2px;padding-bottom:6px}.side .sidehome{display:none}}
