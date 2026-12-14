@@ -78,7 +78,8 @@ To host it, upload everything in `dist/` to any static web host, including the h
 ```
 build.py            writes one page per catalog entry, plus assets/app.<hash>.js and .css, sitemap.xml
 src/catalog.py      every page: URL, title, description, explainer, FAQ, menu category
-src/shell.html      page layout, header and footer
+src/icons.py        the line icon of every tool and what kind it is (Worldwide, Live or Private)
+src/shell.html      page layout: top bar, the tool drawer on the left (wide screens), footer
 src/app.css         styles
 src/js/NN-*.js      one file per tool, joined in order (00-core.js holds shared helpers)
 src/mask.hex        the dotted world map, as a bitmask

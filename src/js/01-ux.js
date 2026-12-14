@@ -1,4 +1,4 @@
-/* ---------- shared polish: activity pulse, share button, recent inputs, nav edges ---------- */
+/* ---------- shared polish: activity pulse, share button, recent inputs, theme ---------- */
 const UX = (() => {
   /* the logo's echo arcs pulse and a thin bar runs under the top bar while any live request is out */
   let live = 0;
@@ -60,13 +60,6 @@ const UX = (() => {
     for (const s of document.querySelectorAll('main pre:not([tabindex])')) s.tabIndex = 0;
   }).observe(document.documentElement, { childList: true, subtree: true });
 
-  /* fade the edge of the tool tabs where more tabs are hidden */
-  function navEdges() {
-    const n = document.getElementById('nav'); if (!n) return;
-    const upd = () => { n.classList.toggle('fl', n.scrollLeft > 4); n.classList.toggle('fr', n.scrollLeft + n.clientWidth < n.scrollWidth - 4); };
-    n.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
-    return upd;
-  }
   /* light by default; the moon button switches to dark and the choice stays in this browser (set early by shell.html) */
   {
     const b = document.getElementById('theme-b'), root = document.documentElement;
@@ -82,5 +75,5 @@ const UX = (() => {
       try { if (dark) localStorage.setItem('tcp-theme', 'dark'); else localStorage.removeItem('tcp-theme'); } catch { }
     });
   }
-  return { decorate, navEdges, share, remember };
+  return { decorate, share, remember };
 })();

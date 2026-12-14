@@ -17,6 +17,7 @@ SRC = os.path.join(ROOT, 'src')
 DIST = os.path.join(ROOT, 'dist')
 sys.path.insert(0, SRC)
 from catalog import SITE, CATS, PAGES  # noqa: E402  (src/catalog.py)
+from icons import ICONS, CAT_ICONS, KINDS, kind, svg  # noqa: E402  (src/icons.py)
 
 E = lambda s: html.escape(str(s), quote=True)
 read = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
@@ -28,12 +29,15 @@ for p in PAGES:
     for r in p.get('related', []):
         assert r in slugs, f'{p["slug"]}: unknown related page {r}'
     assert len(p['title']) <= 90, f'{p["slug"]}: title too long'
+    assert not p['slug'] or p['slug'] in ICONS, f'{p["slug"]}: no icon in src/icons.py'
+    p['kind'] = kind(p) if p['slug'] else None
 
 # ---------- assets
 js = '\n'.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(SRC, 'js', '*.js'))))
 js = js.replace('{{MASK}}', read('mask.hex').strip())
-client_pages = [{k: p.get(k) for k in ('slug', 'tool', 'q', 'cat', 'name', 'blurb', 'title', 'h1', 'lead', 'body', 'faq', 'related', 'top')} for p in PAGES]
+client_pages = [{k: p.get(k) for k in ('slug', 'tool', 'q', 'cat', 'name', 'blurb', 'title', 'h1', 'lead', 'body', 'faq', 'related', 'top', 'kind')} for p in PAGES]
 js = js.replace('{{PAGES}}', json.dumps(client_pages, separators=(',', ':'))).replace('{{CATS}}', json.dumps(CATS, separators=(',', ':')))
+js = js.replace('{{ICONS}}', json.dumps({**ICONS, **{'cat:' + k: v for k, v in CAT_ICONS.items()}}, separators=(',', ':'))).replace('{{KINDS}}', json.dumps(KINDS, separators=(',', ':')))
 js = '"use strict";\n{\n' + js + '\n}\n'
 css = read('app.css')
 h = lambda s: hashlib.sha1(s.encode()).hexdigest()[:10]
@@ -96,7 +100,6 @@ def link(p, cls=''):
     return f'<a href="{href(p)}" data-slug="{E(p["slug"])}"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{E(p["name"])}</a>'
 
 
-TOP = ['what-is-my-ip', 'tcp-ping', 'ping', 'dns-lookup', 'dns-propagation-checker', 'port-checker', 'mx-lookup', 'subnet-calculator', 'traceroute', 'asn-lookup', 'pcap-viewer']
 by = {p['slug']: p for p in PAGES}
 
 
@@ -109,13 +112,26 @@ def directory(cls):
     return ''.join(out)
 
 
-MENU = ('<nav class="nav" id="nav" aria-label="Popular tools">' + ''.join(link(by[s]) for s in TOP) + '</nav>'
-        '<button class="btn small menub" id="menu-b" type="button" aria-expanded="false" aria-controls="menu">All tools <kbd>/</kbd></button>'
+MENU = ('<span class="tagline">The free<br>network toolbox</span><span class="sp"></span>'
+        '<button class="btn small menub" id="menu-b" type="button" aria-expanded="false" aria-controls="menu" aria-label="Find a tool" title="Find a tool (/)">'
+        '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
+        '<span>Find a tool</span> <kbd>/</kbd></button>'
+        '<a class="btn small ghb" href="https://github.com/cohenz/tcping" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">'
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>'
         '<button class="btn small themeb" id="theme-b" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">'
         '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
         '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
         '</div><div class="menu" id="menu" hidden><div class="menuin"><input type="search" id="menu-q" placeholder="Find a tool: dns, mx, subnet, port…" aria-label="Find a tool" autocomplete="off" spellcheck="false">'
         + directory('dir') + '</div>')
+
+# the toolbox drawer: every tool one click away on tool pages (wide screens; CSS hides it on the home page and on phones)
+SIDE = ['<nav class="side" id="side" aria-label="All tools"><a class="sidehome" href="/" data-slug="">' + svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>') + 'All tools</a>']
+for cid, cname in CATS:
+    SIDE.append(f'<h2 class="c-{cid}">{E(cname)}</h2><ul>' + ''.join(
+        f'<li><a href="{href(p)}" data-slug="{E(p["slug"])}">{svg(ICONS[p["slug"]])}<span>{E(p["name"])}</span></a></li>'
+        for p in PAGES if p.get('cat') == cid) + '</ul>')
+SIDE.append('</nav>')
+SIDE = ''.join(SIDE)
 
 
 def article(p):
@@ -138,7 +154,8 @@ os.makedirs(os.path.join(DIST, 'assets'))
 open(os.path.join(DIST, 'assets', JS_NAME), 'w', encoding='utf-8').write(js)
 open(os.path.join(DIST, 'assets', CSS_NAME), 'w', encoding='utf-8').write(css)
 for p in PAGES:
-    out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--TOOLS-->', '')
+    out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--SIDE-->', SIDE)
+           .replace('{{PAGEKIND}}', 'tool' if p['slug'] else 'home').replace('<!--TOOLS-->', '')
            .replace('<!--ARTICLE-->', article(p)).replace('<!--FOOTDIR-->', FOOT_DIR)
            .replace('{{ROOT}}', '../' if p['slug'] else ''))  # relative, so dist/ also opens from disk
     d = os.path.join(DIST, p['slug']) if p['slug'] else DIST
