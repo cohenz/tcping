@@ -220,6 +220,10 @@ function drawWorld(svg, points, opts = {}) {
 /* PAGES and CATS come from src/catalog.py: one real URL per tool or everyday search (build.py injects them) */
 const PAGES = {{PAGES}};
 const CATS = {{CATS}};
+/* line icons by page slug ('cat:<id>' for categories) and the three kinds of tool, from src/icons.py */
+const ICONS = {{ICONS}};
+const KINDS = {{KINDS}};
+const icon = (k, cls = 'ic') => ICONS[k] ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>` : '';
 const HTTP = location.protocol.startsWith('http');
 const pageBySlug = s => PAGES.find(p => p.slug === s);
 const pageForTool = id => PAGES.find(p => p.tool === id && !p.q) || PAGES.find(p => p.tool === id);
@@ -245,7 +249,7 @@ const Router = {
     if (/^AS\d+(\s*[,+& ]\s*AS?\d+)?$/i.test(cmd)) return { id: 'lookup', q: { q: cmd.replace(/[+&,]/g, ' ') } };
     if (/^[0-9a-f:.]+\/\d{1,3}$/i.test(cmd) && IP.cidr(cmd)) return { id: 'subnet', q: { q: cmd } };
     if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(cmd) && TOOLS.some(t => t.id === 'mac')) return { id: 'mac', q: { q: cmd } };
-    if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd } };
+    if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd }, page: pageBySlug('ip-lookup') };
     if (/^\[?[0-9a-z.:-]+\]?(:\d{1,5})?$/i.test(cmd) && /[a-z0-9]\.[a-z]{2,}|\]/i.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     if (/^[0-9.]+:\d{1,5}$/.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
     return null;
@@ -284,7 +288,7 @@ const Router = {
     const t = TOOLS.find(x => x.id === id) || TOOLS.find(x => x.id === 'home');
     if (!page || page.tool !== t.id) page = matchPage(t.id, q || {}) || pageBySlug('');
     for (const x of TOOLS) { const s = $('#t-' + x.id); if (s) s.hidden = x !== t; }
-    $$('a[data-slug]').forEach(a => { if (a.dataset.slug === page.slug && a.closest('#nav, .dir')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('a[data-slug]').forEach(a => { if (a.dataset.slug === page.slug && a.closest('#side, .dir')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const changed = Router.page !== page;
     Router.page = page;
     document.title = page.title;
@@ -301,8 +305,8 @@ const Router = {
       if (push) { try { history.pushState(null, '', want); } catch { location.href = want; } }
       else if (location.pathname !== want) { try { history.replaceState(null, '', want + location.search + location.hash); } catch { } }
     } else if (push) { try { history.pushState(null, '', '#' + t.id); } catch { } }
-    { const n = $('#nav'), c = $('#nav a[aria-current]'); if (n && c) n.scrollLeft = c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2; }
-    UX.edges?.();
+    document.documentElement.dataset.page = page.slug ? 'tool' : 'home';
+    { const n = $('#side'), c = $('#side a[aria-current]'); if (n && c && n.scrollHeight > n.clientHeight) { const r = c.offsetTop - n.scrollTop; if (r < 0 || r > n.clientHeight - c.offsetHeight) n.scrollTop = c.offsetTop - n.clientHeight / 2; } }
   }
 };
 /* the explainer and FAQ under each tool; build.py writes the same markup into every page for search engines */
@@ -350,7 +354,6 @@ function boot() {
   /* sections are filled the first time they are shown, so each page holds one tool (and one H1) */
   $('#app').innerHTML = TOOLS.map(t => `<section class="tool band" id="t-${t.id}" hidden aria-labelledby="h-${t.id}"><div class="wrap"></div></section>`).join('');
   initMenu();
-  UX.edges = UX.navEdges();
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const s = e.target.closest('a[data-slug]');
