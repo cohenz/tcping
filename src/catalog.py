@@ -33,8 +33,8 @@ PAGES = [
     dict(slug='', tool='home', cat=None, name='All tools', blurb='',
          title='tcping: free network tools. Ping, DNS, IP, port and subnet tools in one place',
          desc='Free network tools that run in your browser: what is my IP, ping and traceroute from 50+ countries, DNS propagation, MX/SPF/DMARC checks, port checker, subnet calculator and more.',
-         h1='Every network tool you need, free',
-         lead='Type a domain, IP, ASN or subnet and press Enter, or pick a tool. No sign-up, no ads, and the calculators never send your data anywhere.',
+         h1='Every network tool, one click away',
+         lead='{N} free tools for ping, DNS, email, IP and subnets. No sign-up, no ads. Type a domain, IP, ASN or subnet and press Enter, or pick a tool.',
          body='', faq=[], related=[]),
 
     # ---------------------------------------------------------------- reachability
@@ -301,4 +301,11 @@ PAGES = [
          faq=[('Is my capture uploaded?', 'No. The file is parsed in your browser.'),
               ('How big a file can I open?', 'Tens of megabytes work well. For very large captures, filter them first with tcpdump or Wireshark.')],
          related=['mac-address-lookup', 'mtu-calculator']),
+]
+
+# Contact address and public profiles of tcping, used in JSON-LD (Organization.sameAs), llms.txt and the about page.
+# Add social or directory profiles here once they are live (for example a LinkedIn or Mastodon page).
+CONTACT = 'info@tcping.com'
+SAME_AS = [
+    'https://github.com/cohenz/tcping',
 ]

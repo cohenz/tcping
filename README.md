@@ -13,6 +13,11 @@
   <a href="https://tcping.com"><b>tcping.com</b></a>
 </p>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home.png" alt="The tcping.com home page: every tool on one screen, grouped in drawers">
+</picture>
+
 ![The global TCP ping tool on tcping.com](docs/screenshots/tcping.png)
 
 ## Tools
@@ -54,6 +59,14 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
 - The MAC vendor list is the public IEEE registry, shipped with the site (`src/static/data/oui.txt`, refresh with `python3 tools/update_oui.py`).
 - Rate limits apply to each visitor, not to the site, so the site costs nothing to run and never probes anything from its own server.
 
+### For AI agents
+
+- Every page is real HTML before any script runs (one H1, title, description, canonical, JSON-LD for Organization, WebSite, WebApplication, FAQ and breadcrumbs).
+- `/llms.txt` and `/llms-full.txt` describe the site; every page has a Markdown copy at `<page>/index.md`, and `.htaccess` serves it to clients that send `Accept: text/markdown`. Pages send `Link` headers to both.
+- `robots.txt` declares Content Signals (`search=yes, ai-input=yes, ai-train=yes`) and the sitemap.
+- In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), the page registers four tools on load (`src/js/98-webmcp.js`): find tools, open a tool for an input, subnet calculator and DNS lookup. The home search box is also a declarative WebMCP form.
+- There is no MCP server, because the site has no backend, so there is no `/.well-known/mcp/server-card.json`.
+
 You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
 
 ## Build and run it yourself
@@ -69,6 +82,8 @@ python3 -m http.server -d dist 8000
 
 Then open http://localhost:8000. The offline tools also work when you open `dist/index.html` directly.
 
+To check that every tool still works after a change, run `tests/run.sh` (needs Node.js and Playwright). It runs each tool's main flow with the outside services mocked and the live CSP enforced, in light and dark mode, then tests navigation, search, the tool drawer, share links and every internal link.
+
 To add a page or tool, add an entry to `src/catalog.py` (URL, title, explainer, FAQ) and, for a new tool, a file in `src/js/`. The build writes one page per entry plus `sitemap.xml`.
 
 To host it, upload everything in `dist/` to any static web host, including the hidden `.htaccess` file. On Apache or LiteSpeed, `.htaccess` turns on HTTPS, the address-bar commands and a strict Content Security Policy. On other hosts, send every unknown path to `index.html` to keep the address-bar commands working.
@@ -78,12 +93,14 @@ To host it, upload everything in `dist/` to any static web host, including the h
 ```
 build.py            writes one page per catalog entry, plus assets/app.<hash>.js and .css, sitemap.xml
 src/catalog.py      every page: URL, title, description, explainer, FAQ, menu category
-src/shell.html      page layout, header and footer
+src/icons.py        the line icon of every tool and what kind it is (Worldwide, Live or Private)
+src/shell.html      page layout: top bar, the tool drawer on the left (wide screens), footer
 src/app.css         styles
 src/js/NN-*.js      one file per tool, joined in order (00-core.js holds shared helpers)
 src/mask.hex        the dotted world map, as a bitmask
 src/pages/          terms and privacy pages
 src/static/         .htaccess, robots.txt, opensearch.xml, manifest, social image, data/oui.txt
+tests/              browser checks for every tool (tests/run.sh)
 tools/update_oui.py refreshes the MAC vendor list from the IEEE registry
 ```
 
