@@ -22,6 +22,7 @@ function suggest(raw) {
   const w = v.toLowerCase().split(/\s+/);
   return PAGES.filter(p => p.slug && w.every(x => (p.name + ' ' + p.blurb + ' ' + p.title).toLowerCase().includes(x))).slice(0, 8).map(p => [p.slug, {}]);
 }
+homeSuggest = suggest;
 let sugg = [];
 function render() {
   sugg = suggest($('#hm-q').value).filter(([s]) => pageBySlug(s) && TOOLS.some(t => t.id === pageBySlug(s).tool));
@@ -39,7 +40,7 @@ tool({
   html: `
 <div class="hero"><h1 id="h-home">Every network tool you need, free</h1>
 <p>Type a domain, IP, ASN or subnet and press Enter, or pick a tool. No sign-up, no ads, and the calculators never send your data anywhere.</p>
-<form class="cmd" id="hm-form" autocomplete="off" role="search"><input type="text" id="hm-q" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335, 10.0.0.0/22…" spellcheck="false" autocapitalize="off" enterkeyhint="go"><button class="btn go" type="submit">Go</button></form>
+<form class="cmd" id="hm-form" autocomplete="off" role="search" toolname="tcping_search" tooldescription="Open the right tcping network tool for a domain, IP address, host:port, AS number, subnet, MAC address or tool name, and start it."><input type="text" id="hm-q" name="q" toolparamdescription="A domain (example.com), IP, host:port, AS number (AS13335), subnet (10.0.0.0/22), MAC address or tool name" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335, 10.0.0.0/22…" spellcheck="false" autocapitalize="off" enterkeyhint="go"><button class="btn go" type="submit">Go</button></form>
 <div class="chips" id="hm-s" aria-live="polite" style="margin-top:12px;min-height:34px"></div></div>
 <div class="homecats" id="hm-cats"></div>`,
   init(root) {

@@ -230,6 +230,8 @@ function matchPage(id, q = {}, here = Router.page) {
   return (fits(here) ? here : null) || PAGES.find(p => p.q && p.tool === id && Object.entries(p.q).every(([k, v]) => q[k] === v)) || (here?.tool === id ? here : null) || pageForTool(id);
 }
 const TOOLS = [];
+/* the home box's "what does this input mean" (set in 05-home.js), reused by the WebMCP tools in 98-webmcp.js */
+let homeSuggest = null;
 function tool(def) { TOOLS.push(def); }
 const Router = {
   cur: null, page: null,

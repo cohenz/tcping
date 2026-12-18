@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 DIST = os.path.join(ROOT, 'dist')
 sys.path.insert(0, SRC)
-from catalog import SITE, CATS, PAGES  # noqa: E402  (src/catalog.py)
+from catalog import SITE, CATS, PAGES, CONTACT, SAME_AS  # noqa: E402  (src/catalog.py)
 
 E = lambda s: html.escape(str(s), quote=True)
 read = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
@@ -50,13 +50,28 @@ def href(p):
     return '/' + (p['slug'] + '/' if p['slug'] else '')
 
 
+ORG_ID, SITE_ID = SITE + '/#organization', SITE + '/#website'
+# Who runs the site, for search engines and AI agents. Add social or directory profiles to SAME_AS in src/catalog.py.
+ORG_LD = {
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': ORG_ID, 'name': 'tcping', 'url': SITE + '/',
+    'logo': {'@type': 'ImageObject', 'url': SITE + '/icon-512.png', 'width': 512, 'height': 512},
+    'description': 'tcping makes free, open-source network tools that run in the browser: ping and traceroute from 50+ countries, DNS, email DNS, IP, port and subnet tools.',
+    'email': CONTACT, 'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': CONTACT, 'url': SITE + '/contact.html', 'availableLanguage': ['English']},
+    'sameAs': SAME_AS}
+SITE_LD = {
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_ID, 'name': 'tcping', 'url': SITE + '/', 'inLanguage': 'en',
+    'publisher': {'@id': ORG_ID},
+    'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': SITE + '/?q={search_term_string}'}, 'query-input': 'required name=search_term_string'}}
+
+
 def head(p):
     t, d, u = p['title'], p['desc'], url(p)
     og_t = t.replace(' | tcping', '')
-    ld = [{
+    ld = [ORG_LD, SITE_LD, {
         '@context': 'https://schema.org', '@type': 'WebApplication', 'name': p['name'] if p['slug'] else 'tcping',
         'url': u, 'description': d, 'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Any (web browser)',
         'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
+        'publisher': {'@id': ORG_ID}, 'isPartOf': {'@id': SITE_ID},
         'license': 'https://opensource.org/licenses/MIT', 'codeRepository': 'https://github.com/cohenz/tcping'}]
     if p['slug']:
         ld.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -71,6 +86,8 @@ def head(p):
         f'<meta name="description" content="{E(d)}">',
         '<meta name="theme-color" content="#fbf9ff">',
         f'<link rel="canonical" href="{E(u)}">',
+        f'<link rel="alternate" type="text/markdown" href="{E(u)}index.md" title="This page as Markdown">',
+        '<link rel="describedby" type="text/plain" href="/llms.txt" title="llms.txt: tcping for AI agents">',
         '<link rel="search" type="application/opensearchdescription+xml" title="tcping" href="/opensearch.xml">',
         '<link rel="manifest" href="/manifest.webmanifest">',
         '<link rel="apple-touch-icon" href="/icon-512.png">',
@@ -131,6 +148,23 @@ def article(p):
     return ''.join(out)
 
 
+def prerender(p):
+    """What #app holds before the script runs: the page's H1, intro and (on the home page) every tool.
+    Agents and crawlers that do not run JavaScript read this; the script replaces it with the live tool."""
+    if not p['slug']:
+        cats = ''.join(f'<section><h2>{E(cname)}</h2><div class="tiles">' + ''.join(
+            f'<a href="{href(x)}" data-slug="{E(x["slug"])}"><b>{E(x["name"])}</b><span>{E(x["blurb"])}</span></a>'
+            for x in PAGES if x.get('cat') == cid) + '</div></section>' for cid, cname in CATS)
+        return (f'<section class="tool band" id="t-pre"><div class="wrap"><div class="hero"><h1>{E(p["h1"])}</h1><p>{E(p["lead"])}</p>'
+                # the same box the script draws, so nothing moves when it takes over (works as ?q= without the script too)
+                '<form class="cmd" action="/" method="get" role="search"><input type="text" name="q" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335, 10.0.0.0/22…"><button class="btn go" type="submit">Go</button></form>'
+                '<div class="chips" style="margin-top:12px;min-height:34px"></div></div>'
+                f'<div class="homecats">{cats}</div></div></section>')
+    lead = f'<p>{E(p["lead"])}</p>' if p.get('lead') else ''
+    return (f'<section class="tool band" id="t-pre"><div class="wrap"><div class="head"><div><h1>{E(p["h1"])}</h1>{lead}</div></div>'
+            '<noscript><p>This tool runs in your browser and needs JavaScript. The explainer below works without it.</p></noscript></div></section>')
+
+
 FOOT_DIR = '<div class="wrap footdir"><h2>All tools</h2>' + directory('dir') + '</div>'
 
 shutil.rmtree(DIST, ignore_errors=True)
@@ -138,7 +172,7 @@ os.makedirs(os.path.join(DIST, 'assets'))
 open(os.path.join(DIST, 'assets', JS_NAME), 'w', encoding='utf-8').write(js)
 open(os.path.join(DIST, 'assets', CSS_NAME), 'w', encoding='utf-8').write(css)
 for p in PAGES:
-    out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--TOOLS-->', '')
+    out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--TOOLS-->', prerender(p))
            .replace('<!--ARTICLE-->', article(p)).replace('<!--FOOTDIR-->', FOOT_DIR)
            .replace('{{ROOT}}', '../' if p['slug'] else ''))  # relative, so dist/ also opens from disk
     d = os.path.join(DIST, p['slug']) if p['slug'] else DIST
@@ -153,11 +187,100 @@ for f in glob.glob(os.path.join(SRC, 'pages', '*')) + glob.glob(os.path.join(SRC
         shutil.copy(f, DIST)
 shutil.copy(os.path.join(ROOT, 'docs', 'icon-512.png'), DIST)
 
+# ---------- for AI agents: a Markdown copy of every page, llms.txt and llms-full.txt
+# .htaccess serves index.md instead of index.html when a client sends "Accept: text/markdown".
+import re  # noqa: E402
+
+
+def md(h):
+    """The small HTML subset used in catalog.py bodies and FAQ answers, as Markdown."""
+    def a(m):
+        u = m.group(1)
+        if not re.match(r'^[a-z]+:', u):
+            u = SITE + '/' + re.sub(r'^\.?/', '', u)
+        return f'[{m.group(2)}]({u})'
+    h = re.sub(r'<a [^>]*?href="([^"]+)"[^>]*>(.*?)</a>', a, h, flags=re.S)
+    h = re.sub(r'</?(b|strong)>', '**', h)
+    h = re.sub(r'</?(i|em)>', '*', h)
+    h = re.sub(r'</?code>', '`', h)
+    h = re.sub(r'<li>\s*', '- ', h)
+    h = re.sub(r'</li>', '\n', h)
+    h = re.sub(r'</?(ul|ol|p)>', '\n\n', h)
+    h = re.sub(r'<br\s*/?>', '\n', h)
+    h = re.sub(r'<[^>]+>', '', h)
+    h = html.unescape(h)
+    h = re.sub(r'(?m)^[ \t]+|[ \t]+$', '', h)
+    return re.sub(r'\n{3,}', '\n\n', h).strip()
+
+
+ABOUT = ('tcping is a free, open-source (MIT) network toolbox at tcping.com. Every tool runs in the visitor\'s browser: '
+         'there is no sign-up, no cookies and no server-side code. Calculators, config tools and the pcap viewer never send data anywhere. '
+         'Network tests go from the browser straight to free public services: Globalping (probes in 50+ countries), RIPEstat and PeeringDB '
+         '(routing and peering), Cloudflare and Google DNS over HTTPS, and ipify (your own IP).')
+
+
+def page_md(p):
+    out = [f'# {p["h1"]}', '', f'> {p["desc"]}', '']
+    if p.get('lead'):
+        out += [p['lead'], '']
+    if p['slug']:
+        out += [f'Open the tool: {url(p)}', '']
+        if p.get('body'):
+            out += [f'## About the {p["name"]}', '', md(p['body']), '']
+        if p.get('faq'):
+            out += ['## Questions', '']
+            for q, ans in p['faq']:
+                out += [f'### {md(q)}', '', md(ans), '']
+        if p.get('related'):
+            out += ['## Related tools', ''] + [f'- [{by[r]["name"]}]({url(by[r])}): {by[r]["blurb"]}' for r in p['related']] + ['']
+    else:
+        for cid, cname in CATS:
+            out += [f'## {cname}', ''] + [f'- [{x["name"]}]({url(x)}): {x["desc"]}' for x in PAGES if x.get('cat') == cid] + ['']
+        out += ['## How it works', '', ABOUT, '',
+                'You can also put a target straight in the address: `https://tcping.com/example.com:443`, `https://tcping.com/AS13335` or `https://tcping.com/10.0.0.0/22`.', '']
+    out += ['---', '', f'tcping: free network tools. [About]({SITE}/about.html) · [Contact]({SITE}/contact.html) · '
+            f'[Terms]({SITE}/terms.html) · [Privacy]({SITE}/privacy.html) · [Source](https://github.com/cohenz/tcping) · {CONTACT}', '']
+    return '\n'.join(out)
+
+
+for p in PAGES:
+    d = os.path.join(DIST, p['slug']) if p['slug'] else DIST
+    open(os.path.join(d, 'index.md'), 'w', encoding='utf-8').write(page_md(p))
+
+# Markdown copies of the static pages (about.html -> about.md), from their <main>
+for f in glob.glob(os.path.join(SRC, 'pages', '*.html')):
+    src = open(f, encoding='utf-8').read()
+    body = re.search(r'<main>(.*)</main>', src, re.S).group(1)
+    body = re.sub(r'<h1>(.*?)</h1>', r'<p># \1</p>', body)
+    body = re.sub(r'<h2[^>]*>(.*?)</h2>', r'<p>## \1</p>', body)
+    body = re.sub(r'<(p|div)\b[^>]*>', '<p>', body).replace('</div>', '</p>')
+    name = os.path.basename(f)[:-5]
+    open(os.path.join(DIST, name + '.md'), 'w', encoding='utf-8').write(md(body) + '\n')
+
+home = by['']
+llms = [f'# tcping', '', f'> {home["desc"]}', '', ABOUT, '',
+        'Every page below has a Markdown version: add `index.md` to its URL, or request the page with `Accept: text/markdown`. '
+        f'[llms-full.txt]({SITE}/llms-full.txt) has all of them in one file.', '']
+for cid, cname in CATS:
+    llms += [f'## {cname}', ''] + [f'- [{x["name"]}]({url(x)}): {x["desc"]}' for x in PAGES if x.get('cat') == cid] + ['']
+llms += ['## About tcping', '',
+         f'- [About]({SITE}/about.html): who makes tcping and how it works',
+         f'- [Contact]({SITE}/contact.html): {CONTACT}, bug reports and tool requests',
+         f'- [Terms of use]({SITE}/terms.html)',
+         f'- [Privacy]({SITE}/privacy.html): no cookies, anonymous visit counts only',
+         '- [Source code](https://github.com/cohenz/tcping): MIT licence', '',
+         '## Optional', '',
+         f'- [Sitemap]({SITE}/sitemap.xml)',
+         f'- [OpenSearch description]({SITE}/opensearch.xml): search tcping from the browser address bar', '']
+open(os.path.join(DIST, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(llms))
+full = ['\n'.join(llms)] + [page_md(p) for p in PAGES if p['slug']]
+open(os.path.join(DIST, 'llms-full.txt'), 'w', encoding='utf-8').write('\n\n'.join(full))
+
 today = datetime.date.today().isoformat()
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for p in PAGES:
     sm.append(f'  <url><loc>{url(p)}</loc><lastmod>{today}</lastmod><priority>{"1.0" if not p["slug"] else "0.8"}</priority></url>')
-for x in ('terms.html', 'privacy.html'):
+for x in ('about.html', 'contact.html', 'terms.html', 'privacy.html'):
     sm.append(f'  <url><loc>{SITE}/{x}</loc><priority>0.2</priority></url>')
 sm.append('</urlset>')
 open(os.path.join(DIST, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')

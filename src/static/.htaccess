@@ -7,6 +7,14 @@ RewriteEngine On
 # Always use HTTPS
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# AI agents: "Accept: text/markdown" gets the Markdown copy of a page (/dns-lookup/ -> /dns-lookup/index.md, /about.html -> /about.md)
+# (a path with no Markdown copy falls through to index.html below)
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^((?:[a-z0-9-]+/)?)$ /$1index.md [L]
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^(about|contact|terms|privacy)\.html$ /$1.md [L]
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^index\.html$ /index.md [L]
 # "URL as a command": tcping.yourdomain/example.com:443, /AS13335, /8.8.8.8
 # Pages link their assets relatively; under a command URL like /10.0.0.0/22 point them back to /assets/
 RewriteRule ^.+/(assets/app\.[a-f0-9]+\.(js|css)|fonts/[a-z-]+\.woff2)$ /$1 [L]
@@ -37,16 +45,33 @@ ExpiresByType text/plain "access plus 1 week"
 
 # Pages are checked with the server on every visit, so a new upload shows at once
 <IfModule mod_headers.c>
-<FilesMatch "\.(html|xml|txt|webmanifest)$">
+<FilesMatch "\.(html|md|xml|txt|webmanifest)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
 
+# Point agents at llms.txt and the Markdown copy of each page (RFC 8288 Link headers).
+# Pages answer differently to "Accept: text/markdown", so caches must keep the two apart.
+<IfModule mod_headers.c>
+<FilesMatch "^index\.(html|md)$">
+Header append Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+Header append Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+</FilesMatch>
+<FilesMatch "^index\.html$">
+Header append Link "<index.md>; rel=\"alternate\"; type=\"text/markdown\""
+</FilesMatch>
+<FilesMatch "\.(html|md)$">
+Header append Vary "Accept"
+</FilesMatch>
+</IfModule>
+
 <IfModule mod_deflate.c>
-AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml application/manifest+json
+AddOutputFilterByType DEFLATE text/html text/markdown text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml application/manifest+json
 </IfModule>
 AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
+AddType text/markdown .md
+AddCharset utf-8 .html .md .txt
 <Files "opensearch.xml">
 ForceType application/opensearchdescription+xml
 </Files>

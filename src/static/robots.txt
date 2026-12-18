@@ -1,3 +1,8 @@
+# tcping.com: free network tools. Everyone, including AI agents and search engines, is welcome to read it.
+# Content Signals (https://contentsignals.org): search = index and link to it, ai-input = use it to answer
+# questions (RAG, grounding), ai-train = use it to train AI models.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+
 Sitemap: https://tcping.com/sitemap.xml

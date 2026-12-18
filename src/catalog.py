@@ -302,3 +302,10 @@ PAGES = [
               ('How big a file can I open?', 'Tens of megabytes work well. For very large captures, filter them first with tcpdump or Wireshark.')],
          related=['mac-address-lookup', 'mtu-calculator']),
 ]
+
+# Contact address and public profiles of tcping, used in JSON-LD (Organization.sameAs), llms.txt and the about page.
+# Add social or directory profiles here once they are live (for example a LinkedIn or Mastodon page).
+CONTACT = 'info@tcping.com'
+SAME_AS = [
+    'https://github.com/cohenz/tcping',
+]
