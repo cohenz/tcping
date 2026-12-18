@@ -64,8 +64,8 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
 - Every page is real HTML before any script runs (one H1, title, description, canonical, JSON-LD for Organization, WebSite, WebApplication, FAQ and breadcrumbs).
 - `/llms.txt` and `/llms-full.txt` describe the site; every page has a Markdown copy at `<page>/index.md`, and `.htaccess` serves it to clients that send `Accept: text/markdown`. Pages send `Link` headers to both.
 - `robots.txt` declares Content Signals (`search=yes, ai-input=yes, ai-train=yes`) and the sitemap.
-- In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), the page registers four tools on load (`src/js/98-webmcp.js`): find tools, open a tool for an input, subnet calculator and DNS lookup. The home search box is also a declarative WebMCP form.
-- There is no MCP server, because the site has no backend, so there is no `/.well-known/mcp/server-card.json`.
+- In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), the page registers four tools on load (`src/webmcp.js`, a small script of its own that loads before the app): find tools, open a tool for an input, subnet calculator and DNS lookup. The home search box is also a declarative WebMCP form.
+- Unknown paths get a real 404 (`404.html`); only paths that look like a command (`/AS13335`, `/8.8.8.8`, `/example.com:443` …) are answered by the app. There is no MCP server, because the site has no backend, so `/.well-known/mcp/server-card.json` is a 404.
 
 You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
 
