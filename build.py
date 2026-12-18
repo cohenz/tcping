@@ -44,7 +44,11 @@ css = read('app.css')
 h = lambda s: hashlib.sha1(s.encode()).hexdigest()[:10]
 JS_NAME, CSS_NAME = f'app.{h(js)}.js', f'app.{h(css)}.css'
 
-shell = read('shell.html').replace('{{CSS}}', CSS_NAME).replace('<!--SCRIPTS-->', f'<script src="{{{{ROOT}}}}assets/{JS_NAME}"></script>')
+# WebMCP tools: a small script of its own that loads first, so the tools register even if app.js fails (src/webmcp.js)
+agent_pages = [{k: p.get(k) for k in ('slug', 'name', 'blurb', 'title', 'lead')} for p in PAGES if p['slug']]
+webmcp = read('webmcp.js').replace('{{AGENT_PAGES}}', json.dumps(agent_pages, separators=(',', ':')))
+WEBMCP_NAME = f'webmcp.{h(webmcp)}.js'
+shell = read('shell.html').replace('{{CSS}}', CSS_NAME).replace('<!--SCRIPTS-->', f'<script src="{{{{ROOT}}}}assets/{WEBMCP_NAME}"></script><script src="{{{{ROOT}}}}assets/{JS_NAME}"></script>')
 
 
 def url(p):
@@ -199,6 +203,7 @@ FOOT_DIR = '<div class="wrap footdir"><h2>All tools</h2>' + directory('dir') + '
 shutil.rmtree(DIST, ignore_errors=True)
 os.makedirs(os.path.join(DIST, 'assets'))
 open(os.path.join(DIST, 'assets', JS_NAME), 'w', encoding='utf-8').write(js)
+open(os.path.join(DIST, 'assets', WEBMCP_NAME), 'w', encoding='utf-8').write(webmcp)
 open(os.path.join(DIST, 'assets', CSS_NAME), 'w', encoding='utf-8').write(css)
 for p in PAGES:
     out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--SIDE-->', SIDE)
@@ -279,6 +284,8 @@ for p in PAGES:
 
 # Markdown copies of the static pages (about.html -> about.md), from their <main>
 for f in glob.glob(os.path.join(SRC, 'pages', '*.html')):
+    if os.path.basename(f) == '404.html':
+        continue
     src = open(f, encoding='utf-8').read()
     body = re.search(r'<main>(.*)</main>', src, re.S).group(1)
     body = re.sub(r'<h1>(.*?)</h1>', r'<p># \1</p>', body)

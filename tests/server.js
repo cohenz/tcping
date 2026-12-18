@@ -7,7 +7,7 @@ const csp = /Content-Security-Policy "([^"]+)"/.exec(ht)[1];
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
-  const m = /^\/.+\/(assets\/app\.[a-f0-9]+\.(js|css)|fonts\/[a-z-]+\.woff2)$/.exec(p);
+  const m = /^\/.+\/(assets\/(?:app|webmcp)\.[a-f0-9]+\.(js|css)|fonts\/[a-z-]+\.woff2)$/.exec(p);
   if (m) p = '/' + m[1];
   let f = path.join(root, p);
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
