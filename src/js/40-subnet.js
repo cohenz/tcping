@@ -64,7 +64,7 @@ function render() {
  <div class="row" style="margin-top:12px"><button class="btn small" id="sn-copy">Copy summary</button>${sup ? `<button class="btn small" data-q="${esc(IP.str(sup))}">Supernet ${esc(IP.str(sup))}</button>` : ''}<a class="btn small" href="#lookup?q=${encodeURIComponent(IP.str(p))}">Who routes it?</a></div></div>
  <div><h2>Split into smaller subnets</h2>${p.len < B ? `<label for="sn-split">Subnet size /<span id="sn-sl">${st.split}</span></label><input type="range" id="sn-split" min="${p.len + 1}" max="${maxSplit}" value="${st.split}"><div id="sn-list"></div>` : '<p class="muted">A single address can’t be split.</p>'}</div>
 </div>`;
-  $('#sn-copy').onclick = () => copy(kv.map(([k, x]) => k.padEnd(20) + x).join('\n'), 'Summary copied');
+  $('#sn-copy').onclick = () => copy([...kv.map(([k, x]) => k.padEnd(20) + x), ...Brand.sign(shortFor('subnet', { q: IP.str(p) }))].join('\n'), 'Summary copied');
   if (p.len < B) renderSplit();
 }
 function renderSplit() {

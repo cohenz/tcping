@@ -177,8 +177,24 @@ async function loadShared(id) {
     S.type = m._kind; sync();
     if (!$('#tp-t').value) $('#tp-t').value = m._kind === 'tcp' ? m._label : m.target;
     S.m = m; renderOut();
+    Brand.show('tcping', again(), true);
     if (m.status === 'in-progress') await poll(id);
   } catch (e) { showErr(e.status === 404 ? 'That shared result has expired or never existed. Run the test again to get a fresh one.' : netError(e)); }
+}
+/* the query that repeats the test on screen, as the address-bar shortcut and copies need it */
+const again = () => ({ t: S.m._kind === 'http' ? httpUrl(S.m) : S.m._kind === 'tcp' && S.m.target.includes(':') ? `[${S.m.target}]:${S.m.measurementOptions?.port || 443}` : S.m._kind === 'tcp' ? S.m.target + ':' + (S.m.measurementOptions?.port || 443) : S.m.target, type: S.m._kind });
+function httpUrl(m) { const o = m.measurementOptions || {}, p = o.request?.path || '/'; return (o.protocol === 'HTTP' ? 'http' : 'https') + '://' + m.target + (o.port ? ':' + o.port : '') + p; }
+function asCard() {
+  const R = rows(), k = S.m._kind, done = R.filter(r => r.done), ok = done.filter(r => r.ok), GOOD = '#4FD08F', BAD = '#FF7062', SOME = '#FFB55C';
+  const share = [`${ok.length} of ${R.length}`, { http: 'answered below 400', dns: 'resolved without error', mtr: 'probes reached it', traceroute: 'probes reached it' }[k] || 'probes got a reply', ok.length === R.length ? GOOD : ok.length ? SOME : BAD];
+  const by = ok.filter(r => r.ms != null).sort((a, b) => a.ms - b.ms), figs = [share];
+  if (k === 'dns') { const n = new Set(done.map(r => r.ans.join(' '))).size; figs.push([String(n), n === 1 ? 'answer everywhere' : 'different answers']); }
+  if (by.length) figs.push([fmtMs(median(by.map(r => r.ms))), { http: 'median total time', dns: 'median lookup time' }[k] || 'median round trip'], [fmtMs(by[0].ms), 'fastest, ' + by[0].city], [fmtMs(by[by.length - 1].ms), 'slowest, ' + by[by.length - 1].city]);
+  return {
+    title: S.m._label || S.m.target, sub: `${TYPES.find(t => t.id === k)?.label} from ${R.length} ${R.length === 1 ? 'place' : 'places'}${new Set(R.map(r => r.continent)).size > 1 ? ' around the world' : ''}`,
+    when: new Date(S.m.createdAt || Date.now()).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC',
+    figs, points: R.map(r => ({ lat: r.lat, lon: r.lon, ms: r.ms, state: r.ok || (k === 'http' && r.hok) ? 'ok' : 'fail' })), short: shortFor('tcping', again())
+  };
 }
 function showErr(msg) { $('#tp-out').innerHTML = `<div class="err" role="alert">${esc(msg)}</div>`; }
 
@@ -227,7 +243,7 @@ function renderOut(msg) {
     if (S.remaining) figs += fig(S.remaining.rem, 'tests left this hour');
   }
   const status = !fin ? `<span class="muted">${esc(msg || `Running · ${done.length} of ${R.length || '?'} probes done`)}</span>` : `<span class="muted">Finished ${new Date(m.updatedAt || Date.now()).toLocaleString()}</span>`;
-  const actions = fin && m.id ? `<div class="row"><button class="btn small" data-act="share">Copy share link</button><button class="btn small" data-act="text">Copy as text</button><button class="btn small" data-act="again">Run again, same probes</button><button class="btn small" data-act="json">Copy JSON</button></div>` : '';
+  const actions = fin && m.id ? `<div class="row"><button class="btn small" data-act="share">Copy share link</button><button class="btn small" data-act="image">${matchMedia('(pointer:coarse)').matches ? 'Share image' : 'Copy image'}</button><button class="btn small" data-act="text">Copy as text</button><button class="btn small" data-act="again">Run again, same probes</button><button class="btn small" data-act="json">Copy JSON</button></div>` : '';
   $('#tp-out').innerHTML = `
 <div class="row" style="justify-content:space-between;margin-top:22px"><h2 style="margin:0;font-family:var(--mono);font-weight:500;font-size:20px;overflow-wrap:anywhere">${esc(m._label || m.target || '')}${m.measurementOptions?.protocol === 'TCP' && k === 'tcp' ? '' : ''}</h2>${status}</div>
 <div class="figs">${figs}</div>
@@ -293,6 +309,7 @@ function onOutClick(e) {
   if (a) {
     const m = S.m;
     if (a.dataset.act === 'share') copy(Router.link('tcping', { m: m.id }), 'Share link copied');
+    if (a.dataset.act === 'image') Brand.shareCard(asCard());
     if (a.dataset.act === 'again') run(m.id);
     if (a.dataset.act === 'json') copy(JSON.stringify(m, (k, v) => k.startsWith('_') ? undefined : v, 2), 'JSON copied');
     if (a.dataset.act === 'text') copy(asText(), 'Results copied');
@@ -313,7 +330,8 @@ function asText() {
     if (k === 'dns') v = (r.ans.join(', ') || r.rcode) + '  ' + fmtMs(r.ms);
     lines.push(r.where.padEnd(w + 2) + ('AS' + r.asn).padEnd(10) + v);
   }
-  if (S.m.id) lines.push('', Router.link('tcping', { m: S.m.id }));
+  if (S.m.id) lines.push('', 'This result: ' + Router.link('tcping', { m: S.m.id }));
+  lines.push(...Brand.sign(shortFor('tcping', again())).slice(S.m.id ? 1 : 0));
   return lines.join('\n');
 }
 function addRecent(t, type) {
@@ -329,7 +347,7 @@ function renderIdle() {
   const ex = [['tcp', 'one.one.one.one:443'], ['tcp', 'smtp.gmail.com:587'], ['http', 'https://example.com/'], ['dns', 'example.com'], ['mtr', '8.8.8.8']];
   $('#tp-out').innerHTML = `<div class="fig mapbox" style="margin-top:22px"><svg id="tp-map0" role="img" aria-label="World map"></svg></div>
 <div class="row" style="margin-top:12px"><span class="note">Try</span>${ex.map(([t, v]) => `<button class="chip mono" data-t="${v}" data-type="${t}">${v}${t !== 'tcp' ? ' · ' + t : ''}</button>`).join('')}</div>
-<p class="note" style="margin-top:14px">Tip: put the target in the address, like <code>${esc(location.protocol.startsWith('http') ? location.host : 'tcping.example')}/#example.com:443</code>, and the test starts on load. Tests run on <a href="https://globalping.io" rel="noopener">Globalping</a>, a free community network of probes in homes and data centres.</p>`;
+<p class="note" style="margin-top:14px">Tip: put the target in the address, like <code>${esc(location.protocol.startsWith('http') ? location.host : 'tcping.example')}/example.com:443</code>, and the test starts on load. Tests run on <a href="https://globalping.io" rel="noopener">Globalping</a>, a free community network of probes in homes and data centres.</p>`;
   $('#tp-out').querySelector('.row').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); $('#tp-t').value = b.dataset.t; S.type = b.dataset.type; sync(); run(); });
   const s = $('#tp-map0'); const ro = new ResizeObserver(() => drawWorld(s, [])); ro.observe(s);
 }

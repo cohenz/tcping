@@ -20,9 +20,13 @@ RewriteRule ^index\.html$ /index.md [L]
 RewriteRule ^.+/(assets/(?:app|webmcp)\.[a-f0-9]+\.(?:js|css)|fonts/[a-z-]+\.woff2)$ /$1 [L]
 # A path that is not a real file is answered by index.html only when it looks like a command
 # (same rules as Router.fromCommand in src/js/00-core.js); anything else is a real 404.
+# (tcping.com/ in front of a whole web address: /https://example.com/page)
+RewriteRule ^https?:/+[0-9a-z.-]+\.[a-z]{2,}(?::\d{1,5})?(?:/.*)?$ /index.html [NC,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond $1 !\.(txt|xml|html?|md|php|asp|aspx|jsp|js|css|json|ico|png|jpe?g|gif|svg|webp|map|env|ini|bak|zip|gz|webmanifest)$ [NC]
+# short names: /ip, /ping/example.com, /port/example.com:443 (same words as SHORT in 00-core.js)
+RewriteCond $1 ^(?:ip|ping|trace|mtr|up|ssl|port|dns|propagation|mx|spf|dmarc)(?:/[0-9a-z._:\[\]-]+)?$ [NC,OR]
 # AS13335, AS13335+AS15169
 RewriteCond $1 ^AS\d+(?:\s*[,+&\s]\s*AS?\d+)?$ [NC,OR]
 # 8.8.8.8, 10.0.0.0/22, 2001:db8::/48, 0011.2233.4455, 00:11:22:33:44:55

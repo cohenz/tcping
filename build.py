@@ -192,6 +192,7 @@ def prerender(p):
         kinds = ''.join(f'<li><i class="k k-{k}">{E(l)}</i><span>{E(d)}</span></li>' for k, l, d in KINDS)
         return (f'<section class="tool band" id="t-home"><div class="wrap"><div class="hm"><div class="hm-intro"><h1>{E(p["h1"])}</h1><p>{E(p["lead"])}</p>'
                 '<form class="cmd hm-cmd" action="/" method="get" role="search"><input type="text" name="q" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335…"><button class="btn go" type="submit">Go</button></form>'
+                '<p class="hm-tip">Got a host, IP or AS number? Put <b class="mono">tcping.com/</b> in front of it in the address bar: <a class="mono" href="/example.com:443">tcping.com/example.com:443</a></p>'
                 f'<ul class="kinds" aria-label="What the labels mean">{kinds}</ul></div><div class="board">{board}</div></div></div></section>')
     lead = f'<p>{E(p["lead"])}</p>' if p.get('lead') else ''
     return (f'<section class="tool band" id="t-{E(p["tool"])}"><div class="wrap"><div class="head"><div><h1>{E(p["h1"])}</h1>{lead}</div></div>'
@@ -272,7 +273,7 @@ def page_md(p):
         for cid, cname in CATS:
             out += [f'## {cname}', ''] + [f'- [{x["name"]}]({url(x)}): {x["desc"]}' for x in PAGES if x.get('cat') == cid] + ['']
         out += ['## How it works', '', ABOUT, '',
-                'You can also put a target straight in the address: `https://tcping.com/example.com:443`, `https://tcping.com/AS13335` or `https://tcping.com/10.0.0.0/22`.', '']
+                'You can also put a target straight in the address: `https://tcping.com/example.com:443`, `https://tcping.com/AS13335` or `https://tcping.com/10.0.0.0/22`. Short names pick the test: `/ping/example.com`, `/trace/example.com`, `/mtr/example.com`, `/up/example.com`, `/ssl/example.com`, `/port/example.com:443`, `/dns/example.com`, `/propagation/example.com`, `/mx/example.com`, `/spf/example.com`, `/dmarc/example.com` and `/ip`.', '']
     out += ['---', '', f'tcping: free network tools. [About]({SITE}/about.html) · [Contact]({SITE}/contact.html) · '
             f'[Terms]({SITE}/terms.html) · [Privacy]({SITE}/privacy.html) · [Source](https://github.com/cohenz/tcping) · {CONTACT}', '']
     return '\n'.join(out)

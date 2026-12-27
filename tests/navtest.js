@@ -92,6 +92,30 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; console.log((ok ? 'P
   check('Share copies a link that reopens the tool', clip.includes('/subnet-calculator/') && clip.includes('192.168.1.0'), clip);
   check('no JS errors during navigation', !p.errs.length, p.errs.slice(0, 3).join(' | '));
 
+  // 6b. the name where people need it: shortcuts, tab names, signed copies, result image
+  for (const [u, path, title] of [['/ip', '/what-is-my-ip/', 'tcping'], ['/ping/example.com', '/ping/', 'tcping ping example.com'], ['/trace/example.com', '/traceroute/', 'tcping trace example.com'], ['/mtr/example.com', '/mtr/', 'tcping mtr example.com'],
+    ['/up/example.com', '/is-it-down/', 'tcping up example.com'], ['/ssl/example.com', '/ssl-checker/', 'tcping ssl example.com'], ['/port/example.com:443', '/port-checker/', 'tcping port example.com:443'], ['/dns/example.com', '/dns-lookup/', 'tcping dns example.com'],
+    ['/propagation/example.com', '/dns-propagation-checker/', 'tcping propagation example.com'], ['/mx/example.com', '/mx-lookup/', 'tcping mx example.com'], ['/spf/example.com', '/spf-checker/', 'tcping spf example.com'], ['/dmarc/example.com', '/dmarc-checker/', 'tcping dmarc example.com'],
+    ['/example.com:443', '/tcp-ping/', 'tcping example.com:443'], ['/AS13335', '/asn-lookup/', 'tcping AS13335'], ['/10.0.0.0/22', '/subnet-calculator/', 'tcping']]) {
+    await p.goto(B + u); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ path: location.pathname, title: document.title, again: document.querySelector('section.tool:not([hidden]) .again a')?.getAttribute('href') }));
+    check(`shortcut ${u}`, r.path === path && r.title.includes(title) && (title === 'tcping' || r.again === u), JSON.stringify(r));
+  }
+  await p.goto(B + '/https://example.com/a'); await p.waitForTimeout(500);
+  check('tcping.com/ in front of a web address checks that address', (await state(p)).path === '/is-it-down/' && await p.inputValue('#tp-t') === 'https://example.com/a');
+  const noLine = [];
+  for (const s of tiles) { await p.goto(B + '/' + s + '/'); if (!/^tcping\.com\/./.test(await p.locator('section.tool:not([hidden]) .again a').textContent().catch(() => ''))) noLine.push(s); }
+  check('every tool names the address that leads back to it', !noLine.length, noLine.join());
+  await p.goto(B + '/tcp-ping/'); await p.fill('#tp-t', '//evil.example'); await p.click('#tp-go'); await p.waitForTimeout(300);
+  check('the shortcut never links to another site', await p.$eval('.again a', a => a.host === location.host));
+  await p.goto(B + '/example.com:443'); await p.waitForSelector('[data-act=image]');
+  await p.click('[data-act=text]'); await p.waitForTimeout(200);
+  const txt = await p.evaluate(() => navigator.clipboard.readText());
+  check('text copy says how to run it again', txt.endsWith('Run it yourself: https://tcping.com/example.com:443'), txt.slice(-120));
+  await p.click('[data-act=image]'); await p.waitForFunction(() => /^Image/.test(document.querySelector('#toast').textContent), null, { timeout: 15000 });
+  const img = await p.evaluate(async () => { const [i] = await navigator.clipboard.read(); if (!i.types.includes('image/png')) return i.types; const b = await createImageBitmap(await i.getType('image/png')); return [b.width, b.height]; });
+  check('Copy image puts a 2400x1350 picture on the clipboard', String(img) === '2400,1350', String(img));
+
   // 7. phones: no drawer, no sideways scroll, menu works
   const m = await newPage({ width: 390, height: 844 });
   for (const u of ['/', '/tcp-ping/', '/subnet-calculator/', '/pcap-viewer/', '/dns-lookup/', '/mx-lookup/']) {
@@ -113,6 +137,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; console.log((ok ? 'P
     const base = '/' + path.relative(DIST, path.dirname(f)).replace(/\\/g, '/');
     hrefs.add(path.posix.normalize(h.startsWith('/') ? h : path.posix.join(base, h)));
   }
+  hrefs.delete('/example.com:443'); /* the address-bar example on the home page: a command, not a file */
   const missing = [...hrefs].filter(h => { const f = path.join(DIST, h); return !(fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html')))); });
   check(`all ${hrefs.size} internal links and assets in ${files.length} pages exist`, !missing.length, missing.join(', '));
   const sm = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8').match(/<loc>[^<]+<\/loc>/g).length;

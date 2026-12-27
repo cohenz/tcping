@@ -50,6 +50,7 @@ tool({
 <p>Free tools for ping, DNS, email, IP and subnets.</p>
 <form class="cmd hm-cmd" id="hm-form" autocomplete="off" role="search" toolname="tcping_search" tooldescription="Open the right tcping network tool for a domain, IP address, host:port, AS number, subnet, MAC address or tool name, and start it."><input type="text" id="hm-q" name="q" toolparamdescription="A domain (example.com), IP, host:port, AS number (AS13335), subnet (10.0.0.0/22), MAC address or tool name" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335…" spellcheck="false" autocapitalize="off" enterkeyhint="go"><button class="btn go" type="submit">Go</button></form>
 <div class="chips" id="hm-s" aria-live="polite"></div>
+<p class="hm-tip">Got a host, IP or AS number? Put <b class="mono">tcping.com/</b> in front of it in the address bar: <a class="mono" href="/example.com:443">tcping.com/example.com:443</a></p>
 <ul class="kinds" aria-label="What the labels mean">${KINDS.map(([k, l, d]) => `<li><i class="k k-${k}">${esc(l)}</i><span>${esc(d)}</span></li>`).join('')}</ul></div>
 <div class="board" id="hm-cats"></div>
 </div>`,

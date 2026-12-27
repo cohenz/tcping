@@ -357,3 +357,12 @@ html[data-page=tool] .head p{margin-top:6px;font-size:15px}
 }
 @media (max-width:600px){.logo span{display:inline}.menub span{display:none}.menub{width:44px;padding:0;justify-content:center}}
 @media (min-width:1100px) and (max-height:840px){.side a{min-height:19px;font-size:13px}.side li a .ic{width:15px;height:15px}.side h2{margin:6px 8px 2px;font-size:11px}html[data-page=tool] .side{padding-top:2px;padding-bottom:6px}.side .sidehome{display:none}}
+/* ---------- the name where you need it next (src/js/02-brand.js) ---------- */
+.again{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;max-width:none;margin:8px 2px 0;font-size:14px;color:var(--mute)}
+.again a{color:var(--c2t);font-weight:500;overflow-wrap:anywhere}
+.linkb{border:0;background:none;padding:0 4px;min-height:28px;font-size:14px;color:var(--c1);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkb+.linkb{margin-left:6px}
+.hm-tip{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}
+.hm-tip b{color:var(--ink);font-weight:500}
+.hm-tip a{color:var(--c2t);overflow-wrap:anywhere}
+@media (max-width:1100px){.hm-tip{grid-column:1/-1;margin-top:10px}}

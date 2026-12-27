@@ -67,7 +67,7 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
 - In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), the page registers four tools on load (`src/webmcp.js`, a small script of its own that loads before the app): find tools, open a tool for an input, subnet calculator and DNS lookup. The home search box is also a declarative WebMCP form.
 - Unknown paths get a real 404 (`404.html`); only paths that look like a command (`/AS13335`, `/8.8.8.8`, `/example.com:443` …) are answered by the app. There is no MCP server, because the site has no backend, so `/.well-known/mcp/server-card.json` is a 404.
 
-You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
+You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Short names pick the test: `/ping/example.com`, `/trace/…`, `/mtr/…`, `/up/…`, `/ssl/…`, `/port/example.com:443`, `/dns/…`, `/propagation/…`, `/mx/…`, `/spf/…`, `/dmarc/…` and `/ip` (the list is `SHORT` in `src/js/00-core.js` and must match `.htaccess`). Every tool shows its own shortcut under the input. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
 
 ## Build and run it yourself
 
