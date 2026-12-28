@@ -14,6 +14,8 @@ const FLOWS = {
   'ping': [tp('example.com'), '#tp-out table tbody tr'],
   'traceroute': [tp('example.com'), '#tp-out table tbody tr'],
   'mtr': [tp('example.com'), '#tp-out table tbody tr'],
+  'website-speed-test': [[fill('#sp-q', 'example.com'), submit('#sp-form')], '#sp-out .where.done .big'],
+  'ai-readiness-checker': [[fill('#rd-q', 'example.com'), submit('#rd-form')], '#rd-out .where.done .big'],
   'is-it-down': [tp('https://example.com/'), '#tp-out table tbody tr'],
   'ssl-checker': [tp('https://example.com/'), '#tp-out table tbody tr'],
   'dns-propagation-checker': [tp('example.com'), '#tp-out table tbody tr'],

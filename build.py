@@ -10,7 +10,7 @@ and the static files (legal pages, .htaccess, robots.txt, og image, data files).
 Usage: python3 build.py
 Upload everything in dist/ (including the hidden .htaccess) to your web root.
 """
-import datetime, glob, hashlib, html, json, os, shutil, sys
+import datetime, glob, hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
@@ -18,6 +18,13 @@ DIST = os.path.join(ROOT, 'dist')
 sys.path.insert(0, SRC)
 from catalog import SITE, CATS, PAGES, CONTACT, SAME_AS  # noqa: E402  (src/catalog.py)
 from icons import ICONS, CAT_ICONS, KINDS, kind, svg  # noqa: E402  (src/icons.py)
+
+# Key for Google's free PageSpeed Insights and Chrome UX Report APIs (website checks), from google-key.txt next to this
+# file or from the environment. Visitors can see it in app.js, so in Google Cloud it must be limited to your website and to
+# these two APIs, in a project without billing. It stays out of git so that key scanners don't pick it up.
+KEY_FILE = os.path.join(ROOT, 'google-key.txt')
+GOOGLE_KEY = os.environ.get('TCPING_GOOGLE_KEY') or (open(KEY_FILE).read().strip() if os.path.exists(KEY_FILE) else '')
+assert re.fullmatch(r'[\w-]*', GOOGLE_KEY), 'google-key.txt should hold only the key'
 
 E = lambda s: html.escape(str(s), quote=True)
 read = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
@@ -35,7 +42,7 @@ for p in PAGES:
 
 # ---------- assets
 js = '\n'.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(SRC, 'js', '*.js'))))
-js = js.replace('{{MASK}}', read('mask.hex').strip())
+js = js.replace('{{MASK}}', read('mask.hex').strip()).replace('{{GOOGLE_KEY}}', GOOGLE_KEY)
 client_pages = [{k: p.get(k) for k in ('slug', 'tool', 'q', 'cat', 'name', 'blurb', 'title', 'h1', 'lead', 'body', 'faq', 'related', 'top', 'kind')} for p in PAGES]
 js = js.replace('{{PAGES}}', json.dumps(client_pages, separators=(',', ':'))).replace('{{CATS}}', json.dumps(CATS, separators=(',', ':')))
 js = js.replace('{{ICONS}}', json.dumps({**ICONS, **{'cat:' + k: v for k, v in CAT_ICONS.items()}}, separators=(',', ':'))).replace('{{KINDS}}', json.dumps(KINDS, separators=(',', ':')))
@@ -44,7 +51,11 @@ css = read('app.css')
 h = lambda s: hashlib.sha1(s.encode()).hexdigest()[:10]
 JS_NAME, CSS_NAME = f'app.{h(js)}.js', f'app.{h(css)}.css'
 
-shell = read('shell.html').replace('{{CSS}}', CSS_NAME).replace('<!--SCRIPTS-->', f'<script src="{{{{ROOT}}}}assets/{JS_NAME}"></script>')
+# WebMCP tools: a small script of its own that loads first, so the tools register even if app.js fails (src/webmcp.js)
+agent_pages = [{k: p.get(k) for k in ('slug', 'name', 'blurb', 'title', 'lead')} for p in PAGES if p['slug']]
+webmcp = read('webmcp.js').replace('{{AGENT_PAGES}}', json.dumps(agent_pages, separators=(',', ':')))
+WEBMCP_NAME = f'webmcp.{h(webmcp)}.js'
+shell = read('shell.html').replace('{{CSS}}', CSS_NAME).replace('<!--SCRIPTS-->', f'<script src="{{{{ROOT}}}}assets/{WEBMCP_NAME}"></script><script src="{{{{ROOT}}}}assets/{JS_NAME}"></script>')
 
 
 def url(p):
@@ -165,7 +176,7 @@ def article(p):
     return ''.join(out)
 
 
-HOME_BOARD = [['reach'], ['dns'], ['ip', 'files'], ['calc']]  # same as BOARD in src/js/05-home.js
+HOME_BOARD = [['reach'], ['web', 'dns'], ['ip', 'files'], ['calc']]  # same as BOARD in src/js/05-home.js
 
 
 def prerender(p):
@@ -182,12 +193,13 @@ def prerender(p):
         def drawer(cid):
             cname = dict(CATS)[cid]
             ps = [x for x in PAGES if x.get('cat') == cid]
-            return (f'<section class="drawer c-{cid}{" wide" if cid == "dns" else ""}"><h2>{svg(CAT_ICONS[cid])}<span>{E(cname)}</span><small>{len(ps)}</small></h2>'
+            return (f'<section class="drawer c-{cid}{" wide" if cid in ("dns", "web") else ""}"><h2>{svg(CAT_ICONS[cid])}<span>{E(cname)}</span><small>{len(ps)}</small></h2>'
                     f'<div class="tiles">{"".join(tile(x) for x in ps)}</div></section>')
         board = ''.join(f'<div class="col{" wide" if "dns" in col else ""}">{"".join(drawer(c) for c in col)}</div>' for col in HOME_BOARD)
         kinds = ''.join(f'<li><i class="k k-{k}">{E(l)}</i><span>{E(d)}</span></li>' for k, l, d in KINDS)
         return (f'<section class="tool band" id="t-home"><div class="wrap"><div class="hm"><div class="hm-intro"><h1>{E(p["h1"])}</h1><p>{E(p["lead"])}</p>'
                 '<form class="cmd hm-cmd" action="/" method="get" role="search"><input type="text" name="q" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335…"><button class="btn go" type="submit">Go</button></form>'
+                '<p class="hm-tip">Got a host, IP or AS number? Put <b class="mono">tcping.com/</b> in front of it in the address bar: <a class="mono" href="/example.com:443">tcping.com/example.com:443</a></p>'
                 f'<ul class="kinds" aria-label="What the labels mean">{kinds}</ul></div><div class="board">{board}</div></div></div></section>')
     lead = f'<p>{E(p["lead"])}</p>' if p.get('lead') else ''
     return (f'<section class="tool band" id="t-{E(p["tool"])}"><div class="wrap"><div class="head"><div><h1>{E(p["h1"])}</h1>{lead}</div></div>'
@@ -199,6 +211,7 @@ FOOT_DIR = '<div class="wrap footdir"><h2>All tools</h2>' + directory('dir') + '
 shutil.rmtree(DIST, ignore_errors=True)
 os.makedirs(os.path.join(DIST, 'assets'))
 open(os.path.join(DIST, 'assets', JS_NAME), 'w', encoding='utf-8').write(js)
+open(os.path.join(DIST, 'assets', WEBMCP_NAME), 'w', encoding='utf-8').write(webmcp)
 open(os.path.join(DIST, 'assets', CSS_NAME), 'w', encoding='utf-8').write(css)
 for p in PAGES:
     out = (shell.replace('<!--HEAD-->', head(p)).replace('<!--MENU-->', MENU).replace('<!--SIDE-->', SIDE)
@@ -219,7 +232,6 @@ shutil.copy(os.path.join(ROOT, 'docs', 'icon-512.png'), DIST)
 
 # ---------- for AI agents: a Markdown copy of every page, llms.txt and llms-full.txt
 # .htaccess serves index.md instead of index.html when a client sends "Accept: text/markdown".
-import re  # noqa: E402
 
 
 def md(h):
@@ -246,7 +258,7 @@ def md(h):
 ABOUT = ('tcping is a free, open-source (MIT) network toolbox at tcping.com. Every tool runs in the visitor\'s browser: '
          'there is no sign-up, no cookies and no server-side code. Calculators, config tools and the pcap viewer never send data anywhere. '
          'Network tests go from the browser straight to free public services: Globalping (probes in 50+ countries), RIPEstat and PeeringDB '
-         '(routing and peering), Cloudflare and Google DNS over HTTPS, and ipify (your own IP).')
+         '(routing and peering), Cloudflare and Google DNS over HTTPS, Google PageSpeed Insights and the Chrome UX Report (website checks), and ipify (your own IP).')
 
 
 def page_md(p):
@@ -267,7 +279,7 @@ def page_md(p):
         for cid, cname in CATS:
             out += [f'## {cname}', ''] + [f'- [{x["name"]}]({url(x)}): {x["desc"]}' for x in PAGES if x.get('cat') == cid] + ['']
         out += ['## How it works', '', ABOUT, '',
-                'You can also put a target straight in the address: `https://tcping.com/example.com:443`, `https://tcping.com/AS13335` or `https://tcping.com/10.0.0.0/22`.', '']
+                'You can also put a target straight in the address: `https://tcping.com/example.com:443`, `https://tcping.com/AS13335` or `https://tcping.com/10.0.0.0/22`. Short names pick the test: `/ping/example.com`, `/trace/example.com`, `/mtr/example.com`, `/up/example.com`, `/ssl/example.com`, `/port/example.com:443`, `/dns/example.com`, `/propagation/example.com`, `/speed/example.com`, `/ready/example.com`, `/mx/example.com`, `/spf/example.com`, `/dmarc/example.com` and `/ip`.', '']
     out += ['---', '', f'tcping: free network tools. [About]({SITE}/about.html) · [Contact]({SITE}/contact.html) · '
             f'[Terms]({SITE}/terms.html) · [Privacy]({SITE}/privacy.html) · [Source](https://github.com/cohenz/tcping) · {CONTACT}', '']
     return '\n'.join(out)
@@ -279,6 +291,8 @@ for p in PAGES:
 
 # Markdown copies of the static pages (about.html -> about.md), from their <main>
 for f in glob.glob(os.path.join(SRC, 'pages', '*.html')):
+    if os.path.basename(f) == '404.html':
+        continue
     src = open(f, encoding='utf-8').read()
     body = re.search(r'<main>(.*)</main>', src, re.S).group(1)
     body = re.sub(r'<h1>(.*?)</h1>', r'<p># \1</p>', body)
@@ -317,3 +331,5 @@ open(os.path.join(DIST, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
 
 n = sum(len(fs) for _, _, fs in os.walk(DIST))
 print(f'dist/: {len(PAGES)} pages, {JS_NAME} {len(js):,} bytes, {CSS_NAME} {len(css):,} bytes, {n} files')
+if not GOOGLE_KEY:
+    print('No google-key.txt: the page half of the website checks will say it is not available. Do not upload this build.')

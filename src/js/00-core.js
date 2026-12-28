@@ -233,6 +233,35 @@ function matchPage(id, q = {}, here = Router.page) {
   const fits = p => p && p.tool === id && Object.entries(p.q || {}).every(([k, v]) => q[k] === v || (k === 'q' && !q.q));
   return (fits(here) ? here : null) || PAGES.find(p => p.q && p.tool === id && Object.entries(p.q).every(([k, v]) => q[k] === v)) || (here?.tool === id ? here : null) || pageForTool(id);
 }
+/* short names for the address bar: tcping.com/ping/example.com, tcping.com/mx/example.com, tcping.com/ip
+   word: [page slug, query for a target t]. The same words are listed in src/static/.htaccess. */
+const SHORT = {
+  ping: ['ping', t => ({ t, type: 'ping', run: '1' })], trace: ['traceroute', t => ({ t, type: 'traceroute', run: '1' })], mtr: ['mtr', t => ({ t, type: 'mtr', run: '1' })],
+  up: ['is-it-down', t => ({ t, type: 'http', run: '1' })], ssl: ['ssl-checker', t => ({ t, type: 'http', run: '1' })], port: ['port-checker', t => ({ t, run: '1' })],
+  dns: ['dns-lookup', t => ({ q: t })], propagation: ['dns-propagation-checker', t => ({ t, type: 'dns', run: '1' })],
+  mx: ['mx-lookup', t => ({ k: 'mx', q: t, run: '1' })], spf: ['spf-checker', t => ({ k: 'spf', q: t, run: '1' })], dmarc: ['dmarc-checker', t => ({ k: 'dmarc', q: t, run: '1' })],
+  speed: ['website-speed-test', t => ({ q: t, run: '1' })], ready: ['ai-readiness-checker', t => ({ q: t, run: '1' })],
+  ip: ['what-is-my-ip', null]
+};
+/* what to type after tcping.com/ to get back to this tool and target; '' when there is no short form */
+function shortFor(id, q = {}, page = Router.page) {
+  const t = String((id === 'tcping' || id === 'port' ? q.t : q.q) || '').trim().replace(/^\/+|\/+$/g, '');
+  const word = w => /^[0-9a-z._:\[\]-]+$/i.test(t) ? w + '/' + t : '';
+  if (id === 'tcping') {
+    if (!t) return '';
+    const type = q.type || 'tcp';
+    if (type === 'tcp') return Router.fromCommand(t)?.id === 'tcping' ? t : '';
+    if (type === 'http') { const m = /^(?:https:\/\/)?([0-9a-z.-]+)\/?$/i.exec(t); return m ? (page?.slug === 'ssl-checker' ? 'ssl/' : 'up/') + m[1] : ''; }
+    return word({ ping: 'ping', traceroute: 'trace', mtr: 'mtr', dns: 'propagation' }[type]);
+  }
+  if (id === 'port') return q.p && t ? 'port/' + (t.includes(':') ? `[${t}]` : t) + ':' + q.p : '';
+  if (id === 'mail') return SHORT[q.k] && t ? word(q.k) : '';
+  if (id === 'dns') return !q.t || (q.t === 'PTR' && IP.parse(t)) ? word('dns') : '';
+  if (id === 'speed' || id === 'ready') return word(id);
+  if (id === 'myip') return 'ip';
+  if (id === 'lookup' || id === 'subnet' || id === 'mac') return Router.fromCommand(t)?.id === id ? t : '';
+  return '';
+}
 const TOOLS = [];
 /* the home box's "what does this input mean" (set in 05-home.js), reused by the WebMCP tools in 98-webmcp.js */
 let homeSuggest = null;
@@ -244,14 +273,24 @@ const Router = {
     try { cmd = decodeURIComponent(cmd); } catch { }
     cmd = cmd.trim().replace(/^\/+|\/+$/g, '');
     if (!cmd || /^index\.html?$/i.test(cmd) || /^404\.html?$/i.test(cmd)) return null;
+    /* tcping.com/ in front of a whole web address: servers may fold the // into one / */
+    const web = /^(https?):\/+([0-9a-z.-]+\.[a-z]{2,}(?::\d{1,5})?(?:\/.*)?)$/i.exec(cmd);
+    if (web) return { id: 'tcping', q: { t: web[1].toLowerCase() + '://' + web[2], type: 'http', run: '1' }, page: pageBySlug('is-it-down') };
     /* a missing file (robots.txt, wp-login.php, favicon.ico …) is not a target: never start a test for it */
     if (/\.(txt|xml|html?|php|asp|aspx|jsp|js|css|json|ico|png|jpe?g|gif|svg|webp|map|env|ini|bak|zip|gz|webmanifest)$/i.test(cmd)) return null;
+    const sh = /^([a-z]+)(?:\/([0-9a-z._:\[\]-]+))?$/i.exec(cmd), way = sh && Object.hasOwn(SHORT, sh[1].toLowerCase()) && SHORT[sh[1].toLowerCase()];
+    if (way) {
+      const page = pageBySlug(way[0]);
+      if (!sh[2]) return { id: page.tool, q: { ...(page.q || {}), _p: '1' }, page };
+      if (way[1]) return { id: page.tool, q: way[1](sh[2]), page };
+      return IP.parse(sh[2]) ? Router.fromCommand(sh[2]) : null;
+    }
     if (/^AS\d+(\s*[,+& ]\s*AS?\d+)?$/i.test(cmd)) return { id: 'lookup', q: { q: cmd.replace(/[+&,]/g, ' ') } };
     if (/^[0-9a-f:.]+\/\d{1,3}$/i.test(cmd) && IP.cidr(cmd)) return { id: 'subnet', q: { q: cmd } };
     if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(cmd) && TOOLS.some(t => t.id === 'mac')) return { id: 'mac', q: { q: cmd } };
     if (IP.parse(cmd)) return { id: 'lookup', q: { q: cmd }, page: pageBySlug('ip-lookup') };
-    if (/^\[?[0-9a-z.:-]+\]?(:\d{1,5})?$/i.test(cmd) && /[a-z0-9]\.[a-z]{2,}|\]/i.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
-    if (/^[0-9.]+:\d{1,5}$/.test(cmd)) return { id: 'tcping', q: { t: cmd, run: '1' } };
+    if (/^\[?[0-9a-z.:-]+\]?(:\d{1,5})?$/i.test(cmd) && /[a-z0-9]\.[a-z]{2,}|\]/i.test(cmd)) return { id: 'tcping', q: { t: cmd, type: 'tcp', run: '1' } };
+    if (/^[0-9.]+:\d{1,5}$/.test(cmd)) return { id: 'tcping', q: { t: cmd, type: 'tcp', run: '1' } };
     return null;
   },
   parse() {
@@ -265,7 +304,7 @@ const Router = {
     }
     const sp = new URLSearchParams(location.search);
     if (sp.get('m')) return { id: 'tcping', q: { m: sp.get('m') }, page: here };
-    if (sp.get('q') != null) { const c = Router.fromCommand(sp.get('q')); return c || { id: 'home', q: { q: sp.get('q') } }; }
+    if (sp.get('q') != null) { const c = Object.hasOwn(SHORT, sp.get('q').trim().toLowerCase()) ? null : Router.fromCommand(sp.get('q')); return c || { id: 'home', q: { q: sp.get('q') } }; }
     if (here) return { id: here.tool, q: { ...(here.q || {}), _p: '1' }, page: here };
     if (path && HTTP) { const c = Router.fromCommand(path); if (c) return c; }
     return { id: 'home', q: {} };
@@ -282,6 +321,7 @@ const Router = {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== '' && v != null)).toString();
     const h = '#' + id + (qs ? '?' + qs : '');
     try { history.replaceState(null, '', h); } catch { }
+    Brand.show(id, q, true);
   },
   /* show a tool; page = the landing page it is shown as (keeps the URL, title and explainer in step) */
   show(id, q = {}, push, page) {
@@ -296,8 +336,9 @@ const Router = {
     const h1 = $('#h-' + t.id);
     if (h1 && page.h1) { h1.textContent = page.h1; const lead = h1.nextElementSibling; if (lead && lead.tagName === 'P') { lead.dataset.orig ??= lead.textContent; lead.textContent = page.lead || lead.dataset.orig; } }
     if (changed) renderArticle(page);
-    t.open?.(q || {});
     UX.decorate(t.id);
+    Brand.show(t.id, q && !q._p ? q : {});
+    t.open?.(q || {});
     if (q && q.run) Stats.use(t.id);
     Router.cur = t.id;
     if (HTTP) {

@@ -4,6 +4,9 @@ build.py puts them in the sidebar and in app.js (home grid). Keep them simple: o
 """
 
 ICONS = {
+    # website checks
+    'website-speed-test': '<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="m12 18 4.5-6.5M7 18h0M12 6v2.5M5.5 10.5l1.8 1.2"/>',
+    'ai-readiness-checker': '<path d="M11 3.5 13 9l5.5 2-5.5 2-2 5.5L9 13l-5.5-2L9 9zM19 16v5M16.5 18.5h5"/>',
     # ping & reachability
     'tcp-ping': '<circle cx="6" cy="12" r="2.5"/><path d="M11 8.5a5 5 0 0 1 0 7M14.5 5.5a9.5 9.5 0 0 1 0 13M18 2.5a14 14 0 0 1 0 19"/>',
     'ping': '<path d="M2 12h4l3-7 5 14 3-7h5"/>',
@@ -40,6 +43,7 @@ ICONS = {
 }
 
 CAT_ICONS = {
+    'web': ICONS['website-speed-test'],
     'reach': ICONS['tcp-ping'],
     'dns': ICONS['is-it-down'],
     'ip': ICONS['what-is-my-ip'],
@@ -53,7 +57,7 @@ KINDS = [
     ('live', 'Live', 'Looks up public DNS and routing data'),
     ('local', 'Private', 'Runs in your browser, nothing is sent'),
 ]
-_TOOL_KIND = {'tcping': 'world', 'port': 'world', 'dns': 'live', 'mail': 'live', 'myip': 'live', 'lookup': 'live'}
+_TOOL_KIND = {'tcping': 'world', 'port': 'world', 'speed': 'world', 'ready': 'world', 'dns': 'live', 'mail': 'live', 'myip': 'live', 'lookup': 'live'}
 _SLUG_KIND = {'spf-generator': 'local', 'dmarc-generator': 'local'}
 
 
