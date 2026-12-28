@@ -16,7 +16,7 @@ function suggest(raw) {
   if (hp) return [['tcp-ping', { t: v, type: 'tcp', run: 1 }], ['port-checker', { t: v, run: 1 }]];
   if (/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.[a-z]{2,}\.?$/i.test(v) || /^xn--/i.test(v)) {
     const d = v.replace(/\.$/, '');
-    return [['is-it-down', { t: d, type: 'http', run: 1 }], ['dns-lookup', { q: d, run: 1 }], ['dns-propagation-checker', { t: d, type: 'dns', run: 1 }], ['tcp-ping', { t: d, type: 'tcp', run: 1 }], ['mx-lookup', { q: d, k: 'mx', run: 1 }], ['spf-checker', { q: d, k: 'spf', run: 1 }], ['ssl-checker', { t: d, type: 'http', run: 1 }], ['traceroute', { t: d, type: 'traceroute', run: 1 }]];
+    return [['is-it-down', { t: d, type: 'http', run: 1 }], ['website-speed-test', { q: d, run: 1 }], ['ai-readiness-checker', { q: d, run: 1 }], ['dns-lookup', { q: d, run: 1 }], ['dns-propagation-checker', { t: d, type: 'dns', run: 1 }], ['tcp-ping', { t: d, type: 'tcp', run: 1 }], ['mx-lookup', { q: d, k: 'mx', run: 1 }], ['spf-checker', { q: d, k: 'spf', run: 1 }], ['ssl-checker', { t: d, type: 'http', run: 1 }], ['traceroute', { t: d, type: 'traceroute', run: 1 }]];
   }
   /* words: find tools by name */
   const w = v.toLowerCase().split(/\s+/);
@@ -37,17 +37,17 @@ function goTo(i) {
   if (!x[1].run && !Object.keys(x[1]).length) q._p = '1';
   Router.show(p.tool, q, true, p); window.scrollTo({ top: 0 });
 }
-/* the board: one column per category, like a real toolbox drawer; DNS & email is wide (two columns of tiles),
+/* the board: like a real toolbox drawer; Website checks and DNS & email are wide (two columns of tiles),
    IP & routing and Configs & captures share a column so every tool fits on one desktop screen */
-const BOARD = [['reach'], ['dns'], ['ip', 'files'], ['calc']];
+const BOARD = [['reach'], ['web', 'dns'], ['ip', 'files'], ['calc']];
 const tile = p => `<a class="tile" href="${pagePath(p)}" data-slug="${esc(p.slug)}" title="${esc(p.blurb)}">${icon(p.slug)}<span>${esc(p.name)}</span><i class="k k-${p.kind}">${esc((KINDS.find(k => k[0] === p.kind) || [, ''])[1])}</i></a>`;
-const drawer = id => { const [, name] = CATS.find(c => c[0] === id); const ps = PAGES.filter(p => p.cat === id); return `<section class="drawer c-${id}${id === 'dns' ? ' wide' : ''}"><h2>${icon('cat:' + id)}<span>${esc(name)}</span><small>${ps.length}</small></h2><div class="tiles">${ps.map(tile).join('')}</div></section>`; };
+const drawer = id => { const [, name] = CATS.find(c => c[0] === id); const ps = PAGES.filter(p => p.cat === id); return `<section class="drawer c-${id}${id === 'dns' || id === 'web' ? ' wide' : ''}"><h2>${icon('cat:' + id)}<span>${esc(name)}</span><small>${ps.length}</small></h2><div class="tiles">${ps.map(tile).join('')}</div></section>`; };
 tool({
   id: 'home', title: 'tcping',
   html: `
 <div class="hm">
 <div class="hm-intro"><h1 id="h-home">Every network tool, one click away</h1>
-<p>Free tools for ping, DNS, email, IP and subnets.</p>
+<p>Free tools for website speed, ping, DNS, email, IP and subnets.</p>
 <form class="cmd hm-cmd" id="hm-form" autocomplete="off" role="search" toolname="tcping_search" tooldescription="Open the right tcping network tool for a domain, IP address, host:port, AS number, subnet, MAC address or tool name, and start it."><input type="text" id="hm-q" name="q" toolparamdescription="A domain (example.com), IP, host:port, AS number (AS13335), subnet (10.0.0.0/22), MAC address or tool name" aria-label="Domain, IP, host:port, AS number, subnet, MAC address or tool name" placeholder="example.com, 8.8.8.8, AS13335…" spellcheck="false" autocapitalize="off" enterkeyhint="go"><button class="btn go" type="submit">Go</button></form>
 <div class="chips" id="hm-s" aria-live="polite"></div>
 <p class="hm-tip">Got a host, IP or AS number? Put <b class="mono">tcping.com/</b> in front of it in the address bar: <a class="mono" href="/example.com:443">tcping.com/example.com:443</a></p>

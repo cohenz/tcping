@@ -26,7 +26,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond $1 !\.(txt|xml|html?|md|php|asp|aspx|jsp|js|css|json|ico|png|jpe?g|gif|svg|webp|map|env|ini|bak|zip|gz|webmanifest)$ [NC]
 # short names: /ip, /ping/example.com, /port/example.com:443 (same words as SHORT in 00-core.js)
-RewriteCond $1 ^(?:ip|ping|trace|mtr|up|ssl|port|dns|propagation|mx|spf|dmarc)(?:/[0-9a-z._:\[\]-]+)?$ [NC,OR]
+RewriteCond $1 ^(?:ip|ping|trace|mtr|up|ssl|port|dns|propagation|speed|ready|mx|spf|dmarc)(?:/[0-9a-z._:\[\]-]+)?$ [NC,OR]
 # AS13335, AS13335+AS15169
 RewriteCond $1 ^AS\d+(?:\s*[,+&\s]\s*AS?\d+)?$ [NC,OR]
 # 8.8.8.8, 10.0.0.0/22, 2001:db8::/48, 0011.2233.4455, 00:11:22:33:44:55
@@ -45,7 +45,7 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 # The page may only talk to the free public services it uses.
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.globalping.io https://api.ipify.org https://api6.ipify.org https://stat.ripe.net https://www.peeringdb.com https://cloudflare-dns.com https://dns.google https://tcping.goatcounter.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.globalping.io https://www.googleapis.com https://chromeuxreport.googleapis.com https://api.ipify.org https://api6.ipify.org https://stat.ripe.net https://www.peeringdb.com https://cloudflare-dns.com https://dns.google https://tcping.goatcounter.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
 </IfModule>
 
 <IfModule mod_expires.c>

@@ -8,11 +8,31 @@ const PROBES = [
   { continent: 'OC', country: 'AU', city: 'Sydney', asn: 1221, network: 'Telstra', latitude: -33.87, longitude: 151.21 },
 ];
 const store = new Map(); let nid = 0;
+const ROBOTS = 'User-agent: *\nDisallow: /cart\n\nUser-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: PerplexityBot\nDisallow: /\n\nSitemap: https://example.com/sitemap.xml\n';
+/* a real Lighthouse 13.9 result for a deliberately slow page, cut down to what the site reads */
+const LIGHTHOUSE = require('./lighthouse.json');
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+function psi(route, req) {
+  const u = new URL(req.url()), cats = u.searchParams.getAll('category');
+  if (/quota/.test(u.searchParams.get('url'))) return route.fulfill({ status: 429, contentType: 'application/json', headers: cors, body: '{"error":{"code":429,"message":"Quota exceeded"}}' });
+  const categories = Object.fromEntries(Object.entries(LIGHTHOUSE.categories).filter(([k]) => cats.includes(k.toUpperCase().replace('-', '_'))));
+  const m = (percentile, category) => ({ percentile, category });
+  const loadingExperience = { id: u.searchParams.get('url'), metrics: { LARGEST_CONTENTFUL_PAINT_MS: m(3120, 'AVERAGE'), INTERACTION_TO_NEXT_PAINT: m(180, 'FAST'), CUMULATIVE_LAYOUT_SHIFT_SCORE: m(4, 'FAST') } };
+  return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ id: u.searchParams.get('url'), loadingExperience, lighthouseResult: { ...LIGHTHOUSE, categories } }) });
+}
+function crux(route, req) {
+  if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
+  const n = 40, day = i => { const d = new Date(Date.UTC(2026, 11, 26) - (n - 1 - i) * 7 * 864e5); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; };
+  const s = f => ({ percentilesTimeseries: { p75s: Array.from({ length: n }, (_, i) => i === 7 ? null : f(i)) } });
+  return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ record: { key: JSON.parse(req.postData()), metrics: { largest_contentful_paint: s(i => 2300 + i * 20 + (i % 5) * 40), interaction_to_next_paint: s(i => 240 - i), cumulative_layout_shift: s(i => (.05 - i / 4000).toFixed(2)) }, collectionPeriods: Array.from({ length: n }, (_, i) => ({ firstDate: day(i), lastDate: day(i) })) } }) });
+}
 const IPV4 = '93.184.215.14';
 function gpResult(body, i) {
   const ms = 12 + i * 47, t = body.type, mo = body.measurementOptions || {};
   const base = { status: 'finished', resolvedAddress: IPV4, resolvedHostname: body.target, rawOutput: 'mock output' };
   if (t === 'ping') return { ...base, stats: { min: ms - 1, avg: ms, max: ms + 2, total: 3, rcv: 3, drop: 0, loss: 0 }, timings: [{ rtt: ms }, { rtt: ms + 1 }, { rtt: ms - 1 }] };
+  if (t === 'http' && /^\/robots\.txt$/.test(mo.request?.path || '')) return { ...base, statusCode: 200, truncated: false, headers: { 'content-type': 'text/plain' }, rawBody: ROBOTS, timings: { total: 90, dns: 5, tcp: 20, tls: 20, firstByte: 40, download: 1 } };
+  if (t === 'http' && body.target === 'moved.example.com') return { ...base, statusCode: 301, headers: { location: 'https://www.example.com/' }, timings: { total: 80, dns: 5, tcp: 20, tls: 20, firstByte: 30, download: 1 } };
   if (t === 'http') return { ...base, statusCode: 200, statusCodeName: 'OK', headers: { server: 'mock', 'content-type': 'text/html' }, timings: { total: ms * 3, dns: 5, tcp: ms, tls: ms, firstByte: ms * 2, download: 2 },
     tls: { authorized: true, protocol: 'TLSv1.3', cipherName: 'TLS_AES_256_GCM_SHA384', createdAt: '2026-10-01T00:00:00Z', expiresAt: '2027-03-01T00:00:00Z', issuer: { C: 'US', O: "Let's Encrypt", CN: 'R11' }, subject: { CN: body.target, alt: 'DNS:' + body.target } } };
   if (t === 'dns') return { ...base, statusCode: 0, statusCodeName: 'NOERROR', resolver: '1.1.1.1', answers: [{ name: body.target + '.', type: (mo.query || {}).type || 'A', ttl: 300, class: 'IN', value: i === 4 ? '93.184.215.15' : IPV4 }], timings: { total: ms } };
@@ -28,6 +48,8 @@ function globalping(route, req) {
   const u = new URL(req.url());
   if (req.method() === 'POST') {
     const body = JSON.parse(req.postData() || '{}'); const id = 'mock' + (++nid);
+    const rq = body.measurementOptions?.request; /* what Globalping does from February 22, 2027 */
+    if (/signin/.test(body.target) && rq && ((rq.path && !/^\/($|robots\.txt$)/.test(rq.path)) || rq.query)) return route.fulfill({ status: 401, contentType: 'application/json', headers: cors, body: '{"error":{"type":"authentication_required","message":"Sign in"}}' });
     const n = body.locations?.[0]?.limit && body.locations.length === 1 ? Math.min(5, body.locations[0].limit) : Math.min(5, body.locations?.length || 3);
     store.set(id, { body, n, polls: 0 });
     return route.fulfill({ status: 202, contentType: 'application/json', headers: { 'x-ratelimit-remaining': '240', 'x-ratelimit-reset': '3000', 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' }, body: JSON.stringify({ id, probesCount: n }) });
@@ -90,6 +112,8 @@ function pdb(route, req) {
 async function install(ctx) {
   await ctx.route('https://api.globalping.io/**', globalping);
   await ctx.route(/https:\/\/(cloudflare-dns\.com|dns\.google)\//, doh);
+  await ctx.route('https://www.googleapis.com/**', psi);
+  await ctx.route('https://chromeuxreport.googleapis.com/**', crux);
   await ctx.route('https://stat.ripe.net/**', ripe);
   await ctx.route('https://www.peeringdb.com/**', pdb);
   await ctx.route('https://api.ipify.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ip":"203.0.113.7"}' }));

@@ -3,7 +3,7 @@ const Brand = (() => {
   const HOST = HTTP && !/^(localhost|127\.|.*claude)/.test(location.hostname) ? location.host.replace(/^www\./, '') : 'tcping.com';
   /* shown until something has been tested, so the shortcut is there to learn from the start */
   const EXAMPLE = { 'tcp-ping': 'example.com:443', ping: 'ping/example.com', traceroute: 'trace/example.com', mtr: 'mtr/example.com', 'is-it-down': 'up/example.com', 'ssl-checker': 'ssl/example.com', 'port-checker': 'port/example.com:443',
-    'dns-propagation-checker': 'propagation/example.com', 'dns-lookup': 'dns/example.com', 'reverse-dns-lookup': 'dns/8.8.8.8', 'mx-lookup': 'mx/example.com', 'spf-checker': 'spf/example.com', 'dmarc-checker': 'dmarc/example.com',
+    'website-speed-test': 'speed/example.com', 'ai-readiness-checker': 'ready/example.com', 'dns-propagation-checker': 'propagation/example.com', 'dns-lookup': 'dns/example.com', 'reverse-dns-lookup': 'dns/8.8.8.8', 'mx-lookup': 'mx/example.com', 'spf-checker': 'spf/example.com', 'dmarc-checker': 'dmarc/example.com',
     'what-is-my-ip': 'ip', 'ip-lookup': '8.8.8.8', 'asn-lookup': 'AS13335', 'mac-address-lookup': '00:1a:2b:3c:4d:5e', 'subnet-calculator': '10.0.0.0/22', 'ipv6-subnet-calculator': '2001:db8::/48' };
   const address = short => HOST + '/' + short;
 

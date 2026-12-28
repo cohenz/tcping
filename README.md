@@ -24,6 +24,8 @@
 
 | Tool | What it does |
 | --- | --- |
+| **Website speed test** | Times a site from 12 cities and runs Google Lighthouse, then names the slow part: DNS, network, server or the page |
+| **Google & AI readiness** | Can Google show the page, may AI crawlers read it, can AI agents use it, and is it fast worldwide? One plain list of fixes |
 | **What is my IP** | Your public IPv4 and IPv6, provider, ASN, rough location and reverse DNS |
 | **Open port checker** | Can the internet reach this port? Three outside probes try to connect |
 | **TCP ping** | TCP ping, ICMP ping, HTTP, DNS, MTR and traceroute from up to 50 probes worldwide, with a latency map and a link you can share |
@@ -55,6 +57,7 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
   - [Globalping](https://globalping.io) by jsDelivr for probes around the world, at about 250 tests an hour for each visitor
   - [RIPEstat](https://stat.ripe.net) and [PeeringDB](https://www.peeringdb.com) for routing and peering data
   - Cloudflare and Google for DNS over HTTPS
+  - Google PageSpeed Insights and the Chrome UX Report for the website checks. They need a free API key: `GOOGLE_KEY` in `src/catalog.py`. Use your own, limited to your website and those two APIs
   - [ipify](https://www.ipify.org) to show your own IP
 - The MAC vendor list is the public IEEE registry, shipped with the site (`src/static/data/oui.txt`, refresh with `python3 tools/update_oui.py`).
 - Rate limits apply to each visitor, not to the site, so the site costs nothing to run and never probes anything from its own server.
@@ -67,7 +70,7 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
 - In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), the page registers four tools on load (`src/webmcp.js`, a small script of its own that loads before the app): find tools, open a tool for an input, subnet calculator and DNS lookup. The home search box is also a declarative WebMCP form.
 - Unknown paths get a real 404 (`404.html`); only paths that look like a command (`/AS13335`, `/8.8.8.8`, `/example.com:443` …) are answered by the app. There is no MCP server, because the site has no backend, so `/.well-known/mcp/server-card.json` is a 404.
 
-You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Short names pick the test: `/ping/example.com`, `/trace/…`, `/mtr/…`, `/up/…`, `/ssl/…`, `/port/example.com:443`, `/dns/…`, `/propagation/…`, `/mx/…`, `/spf/…`, `/dmarc/…` and `/ip` (the list is `SHORT` in `src/js/00-core.js` and must match `.htaccess`). Every tool shows its own shortcut under the input. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
+You can also type a command in the address bar on the live site: `tcping.com/example.com:443`, `tcping.com/AS13335` or `tcping.com/10.0.0.0/22`. Short names pick the test: `/ping/example.com`, `/trace/…`, `/mtr/…`, `/up/…`, `/ssl/…`, `/port/example.com:443`, `/dns/…`, `/propagation/…`, `/speed/…`, `/ready/…`, `/mx/…`, `/spf/…`, `/dmarc/…` and `/ip` (the list is `SHORT` in `src/js/00-core.js` and must match `.htaccess`). Every tool shows its own shortcut under the input. Browsers can add tcping as a search engine (OpenSearch), and the home page box understands domains, IPs, AS numbers, subnets and MAC addresses.
 
 ## Build and run it yourself
 

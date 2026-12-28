@@ -240,6 +240,7 @@ const SHORT = {
   up: ['is-it-down', t => ({ t, type: 'http', run: '1' })], ssl: ['ssl-checker', t => ({ t, type: 'http', run: '1' })], port: ['port-checker', t => ({ t, run: '1' })],
   dns: ['dns-lookup', t => ({ q: t })], propagation: ['dns-propagation-checker', t => ({ t, type: 'dns', run: '1' })],
   mx: ['mx-lookup', t => ({ k: 'mx', q: t, run: '1' })], spf: ['spf-checker', t => ({ k: 'spf', q: t, run: '1' })], dmarc: ['dmarc-checker', t => ({ k: 'dmarc', q: t, run: '1' })],
+  speed: ['website-speed-test', t => ({ q: t, run: '1' })], ready: ['ai-readiness-checker', t => ({ q: t, run: '1' })],
   ip: ['what-is-my-ip', null]
 };
 /* what to type after tcping.com/ to get back to this tool and target; '' when there is no short form */
@@ -256,6 +257,7 @@ function shortFor(id, q = {}, page = Router.page) {
   if (id === 'port') return q.p && t ? 'port/' + (t.includes(':') ? `[${t}]` : t) + ':' + q.p : '';
   if (id === 'mail') return SHORT[q.k] && t ? word(q.k) : '';
   if (id === 'dns') return !q.t || (q.t === 'PTR' && IP.parse(t)) ? word('dns') : '';
+  if (id === 'speed' || id === 'ready') return word(id);
   if (id === 'myip') return 'ip';
   if (id === 'lookup' || id === 'subnet' || id === 'mac') return Router.fromCommand(t)?.id === id ? t : '';
   return '';

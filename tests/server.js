@@ -14,5 +14,7 @@ http.createServer((req, res) => {
   let status = 200;
   if (!fs.existsSync(f)) f = path.join(root, 'index.html');
   res.writeHead(status, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'content-security-policy': csp });
+  /* the Google key is set only for the live site: give the page a stand-in, so its calls reach the mocks */
+  if (/app\.[a-f0-9]+\.js$/.test(f)) return res.end(fs.readFileSync(f, 'utf8').replace("const KEY = '';", "const KEY = 'test';"));
   fs.createReadStream(f).pipe(res);
 }).listen(+port);

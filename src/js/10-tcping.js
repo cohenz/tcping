@@ -119,7 +119,9 @@ function buildRequest(tg) {
   if (S.type === 'ping') body.measurementOptions = { packets: pk };
   if (S.type === 'http') {
     let protocol = ex.proto && ex.proto !== 'Auto from URL' ? ex.proto : (tg.proto === 'HTTP' ? 'HTTP' : 'HTTPS');
-    body.measurementOptions = { protocol, request: { method: ex.method || 'HEAD', path: tg.path || '/', query: tg.query || undefined } };
+    body.measurementOptions = { protocol, request: { method: ex.method || 'HEAD' } };
+    if (tg.path && tg.path !== '/') body.measurementOptions.request.path = tg.path;
+    if (tg.query) body.measurementOptions.request.query = tg.query;
     if (tg.port) body.measurementOptions.port = tg.port;
     label = (protocol === 'HTTP' ? 'http' : 'https') + '://' + tg.host + (tg.port ? ':' + tg.port : '') + (tg.path || '/');
   }
@@ -128,16 +130,19 @@ function buildRequest(tg) {
   return { body, label, places };
 }
 
-async function run(reuseId) {
+async function run(reuseId, homeOnly) {
   if (S.running) return;
   const raw = $('#tp-t').value || '';
   if (!raw.trim()) { $('#tp-t').focus(); $('#tp-t').value = PH[S.type]; }
   const tg = parseTarget($('#tp-t').value, S.type);
   if (tg.err) return showErr(tg.err);
+  /* Globalping wants a sign-in for tests of inner pages (from February 22, 2027): test the home page then, and say so */
+  const asked = tg.path + (tg.query ? '?' + tg.query : '');
+  if (homeOnly) Object.assign(tg, { path: '/', query: '' });
   const { body, label, places } = buildRequest(tg);
   if (reuseId) body.locations = reuseId;
   S.running = true; $('#tp-go').disabled = true; S.open.clear();
-  S.m = { target: tg.host, type: body.type, measurementOptions: body.measurementOptions, results: [], status: 'in-progress', _label: label, _kind: S.type };
+  S.m = { target: tg.host, type: body.type, measurementOptions: body.measurementOptions, results: [], status: 'in-progress', _label: label, _kind: S.type, _asked: homeOnly ? asked : '' };
   renderOut('Asking ' + (typeof body.locations === 'string' ? 'the same probes' : places.join(', ')) + '…');
   try {
     const r = await fetch(GP, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -146,6 +151,7 @@ async function run(reuseId) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       if (r.status === 429) throw new Error(`You have used this hour's free tests from this network. They refill in about ${Math.ceil((+reset || 3600) / 60)} minutes.`);
+      if (r.status === 401 && !homeOnly && Web.isCustom(body.measurementOptions)) { S.running = false; $('#tp-go').disabled = false; return run(null, true); }
       if (reuseId && r.status === 422) { S.running = false; $('#tp-go').disabled = false; return run(); }
       const params = j?.error?.params ? Object.values(j.error.params).join(' ') : '';
       throw new Error((j?.error?.message || 'The measurement was refused') + (params ? ': ' + params : ''));
@@ -162,7 +168,7 @@ async function poll(id) {
   while (Date.now() - t0 < 90000) {
     await sleep(Date.now() - t0 < 4000 ? 400 : 900);
     const m = await getJSON(GP + '/' + id);
-    S.m = Object.assign(m, { _label: S.m._label, _kind: S.m._kind });
+    S.m = Object.assign(m, { _label: S.m._label, _kind: S.m._kind, _asked: S.m._asked });
     renderOut();
     if (m.status !== 'in-progress') return;
   }
@@ -246,6 +252,7 @@ function renderOut(msg) {
   const actions = fin && m.id ? `<div class="row"><button class="btn small" data-act="share">Copy share link</button><button class="btn small" data-act="image">${matchMedia('(pointer:coarse)').matches ? 'Share image' : 'Copy image'}</button><button class="btn small" data-act="text">Copy as text</button><button class="btn small" data-act="again">Run again, same probes</button><button class="btn small" data-act="json">Copy JSON</button></div>` : '';
   $('#tp-out').innerHTML = `
 <div class="row" style="justify-content:space-between;margin-top:22px"><h2 style="margin:0;font-family:var(--mono);font-weight:500;font-size:20px;overflow-wrap:anywhere">${esc(m._label || m.target || '')}${m.measurementOptions?.protocol === 'TCP' && k === 'tcp' ? '' : ''}</h2>${status}</div>
+${m._asked ? `<p class="note">Tested the home page. The free probe network no longer tests inner pages such as <span class="mono">${esc(m._asked)}</span> without an account.</p>` : ''}
 <div class="figs">${figs}</div>
 <div class="fig mapbox"><svg id="tp-map" role="img" aria-label="World map of probe results"></svg></div>
 <div class="row" style="justify-content:space-between;margin:14px 0 6px"><span class="note">Select a row for the raw output.</span>${actions}</div>

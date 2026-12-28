@@ -20,7 +20,13 @@ Fields
 
 SITE = 'https://tcping.com'
 
+# Key for Google's free PageSpeed Insights and Chrome UX Report APIs (website checks). It ends up in app.js, so it is
+# public: in Google Cloud it must be limited to the tcping.com website and to these two APIs, in a project without billing.
+# Empty: the worldwide half of the website checks still works, and the page half says it isn't available.
+GOOGLE_KEY = ''
+
 CATS = [
+    ('web', 'Website checks'),
     ('reach', 'Ping & reachability'),
     ('dns', 'DNS & email'),
     ('ip', 'IP & routing'),
@@ -32,10 +38,38 @@ PAGES = [
     # ---------------------------------------------------------------- home
     dict(slug='', tool='home', cat=None, name='All tools', blurb='',
          title='tcping: free network tools. Ping, DNS, IP, port and subnet tools in one place',
-         desc='Free network tools that run in your browser: what is my IP, ping and traceroute from 50+ countries, DNS propagation, MX/SPF/DMARC checks, port checker, subnet calculator and more.',
+         desc='Free network tools that run in your browser: website speed test, what is my IP, ping and traceroute from 50+ countries, DNS propagation, MX/SPF/DMARC checks, port checker, subnet calculator and more.',
          h1='Every network tool, one click away',
-         lead='{N} free tools for ping, DNS, email, IP and subnets. No sign-up, no ads. Type a domain, IP, ASN or subnet and press Enter, or pick a tool.',
+         lead='{N} free tools for website speed, ping, DNS, email, IP and subnets. No sign-up, no ads. Type a domain, IP, ASN or subnet and press Enter, or pick a tool.',
          body='', faq=[], related=[]),
+
+    # ---------------------------------------------------------------- website checks
+    dict(slug='website-speed-test', tool='speed', cat='web', name='Website speed test', blurb='Find out what makes a site slow',
+         title='Website speed test: is it DNS, the network, the server or the page? | tcping',
+         desc='Free website speed test that names the slow part. Checks your site from 12 cities and runs Google Lighthouse, then tells you if it is DNS, network, server or the page.',
+         h1='Website speed test that names the slow part',
+         lead='Most speed tests stop at a score. This one also checks your site from 12 cities, then tells you what to blame: DNS, the network, the server or the page itself.',
+         body='''<p>A slow site has four possible causes, and each has a different fix. A new image format won't help if the server takes two seconds to answer, and faster hosting won't help if the page loads five megabytes of scripts.</p>
+<ul><li><b>DNS:</b> how long it takes to look up the site's address.</li><li><b>Network:</b> how far visitors are from the site, and how many trips it takes to connect.</li><li><b>Server:</b> how long the hosting takes to start answering.</li><li><b>Page:</b> how long images, scripts and styles take once the page arrives.</li></ul>
+<p>The first three are timed from 12 cities on six continents by <a href="https://globalping.io" rel="noopener">Globalping</a> probes. The page is tested by Google Lighthouse through PageSpeed Insights, and sites with enough visitors also show what real Chrome users experienced.</p>''',
+         faq=[('What is a good website speed?', 'Google calls it good when the main content shows within 2.5 seconds for three out of four visits. A server that starts answering within 200 ms from most places leaves plenty of room for that.'),
+              ('Why is my score different each time?', 'Lighthouse loads the page fresh on every run, and ads, server load and the network all vary. A few points up or down mean nothing. Look at the named cause and the fix list instead.'),
+              ('Why is my site fast for me and slow in this test?', 'You are probably close to your server and have the page in your cache. The test loads it for the first time, on a simulated mid-range phone, and times it from other continents.'),
+              ('What is sent to other services?', 'The address you test goes to Google and to Globalping. Don\'t test private links that contain passwords or tokens.')],
+         related=['ai-readiness-checker', 'is-it-down', 'dns-lookup', 'ssl-checker']),
+    dict(slug='ai-readiness-checker', tool='ready', cat='web', name='Google & AI readiness', blurb='Can Google and AI assistants use your site?',
+         title='AI readiness checker: is your website ready for Google and AI? | tcping',
+         desc='Free check in plain words. Can Google show your page, may ChatGPT, Claude and Perplexity read it, can AI agents use it, and does it load fast worldwide?',
+         h1='Is your website ready for Google and AI?',
+         lead='Plain answers to four questions, with speed and network checks in the same place. A page that is blocked, slow or down in half the world isn\'t ready.',
+         body='''<p>The check looks at four things and gives you one list of what to fix.</p>
+<ul><li><b>Google:</b> whether the page may appear in search, and whether it has the title, description and links Google needs.</li><li><b>AI answers:</b> whether robots.txt lets in the crawlers behind ChatGPT search, Claude, Perplexity, Copilot and Google's AI Overviews.</li><li><b>AI agents:</b> whether an assistant can read the buttons and forms well enough to use the page.</li><li><b>Speed and network:</b> whether it loads fast, and answers from 12 cities around the world.</li></ul>
+<p>There is no magic score for AI. Google says its AI features need nothing beyond a page that can be indexed and shown in search.</p>''',
+         faq=[('Do I need an llms.txt file?', 'Not for Google. Google Search <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" rel="noopener">says it doesn\'t use it</a>. It does no harm, so we show it as optional.'),
+              ('Should I block AI crawlers?', 'Search crawlers such as OAI-SearchBot help you appear in AI answers with a link. Training crawlers such as GPTBot collect text for future models. You can allow the first kind and block the second.'),
+              ('Everything is allowed but ChatGPT never mentions my site. Why?', 'Being readable is only the start. Assistants pick a few sources for each answer, so a page also has to answer the question clearly. Check too that your firewall or CDN doesn\'t block AI crawlers.'),
+              ('Does a slow site matter for Google?', 'Page experience, including Core Web Vitals, is one of the things Google\'s ranking systems look at. Good content matters more. The <a href="/website-speed-test/">website speed test</a> shows what to fix.')],
+         related=['website-speed-test', 'ssl-checker', 'is-it-down', 'dns-lookup']),
 
     # ---------------------------------------------------------------- reachability
     dict(slug='tcp-ping', tool='tcping', q={'type': 'tcp'}, cat='reach', name='TCP ping', blurb='Is a host and port up from 50 countries?',
@@ -78,7 +112,7 @@ PAGES = [
          body='''<p>Use MTR when a connection is slow or drops packets and you need to know where. Loss that starts at one hop and continues to the destination points at that hop or the link before it. Loss at a single middle hop that does not carry on is usually just a router that rate-limits replies.</p>''',
          faq=[('Why does a middle hop show loss but the destination does not?', 'Routers often deprioritise replies to probes addressed to themselves. Only loss that persists to the final hop affects real traffic.')],
          related=['traceroute', 'ping', 'tcp-ping']),
-    dict(slug='is-it-down', tool='tcping', q={'type': 'http'}, cat='reach', name='Is it down?', blurb='Website down for everyone or just me?',
+    dict(slug='is-it-down', tool='tcping', q={'type': 'http'}, cat='web', name='Is it down?', blurb='Website down for everyone or just me?',
          title='Is it down for everyone or just me? Website down checker | tcping',
          desc='Check if a website is down for everyone or just you. Load it from up to 50 countries at once and see status codes, response time and certificate details.',
          h1='Is it down for everyone or just me?',
@@ -87,8 +121,8 @@ PAGES = [
 <p>If it fails only for you, try the <a href="/dns-propagation-checker/">DNS propagation checker</a> to see whether you get a different address than the rest of the world.</p>''',
          faq=[('The site works elsewhere but not for me. What now?', 'Flush your DNS cache, try another network (for example your phone), and compare the address you get with the <a href="/dns-lookup/">DNS lookup</a>.'),
               ('Does this check HTTPS certificates?', 'Yes. Results include the issuer, expiry date and whether the certificate is trusted.')],
-         related=['ssl-checker', 'dns-propagation-checker', 'tcp-ping', 'ping']),
-    dict(slug='ssl-checker', tool='tcping', q={'type': 'http'}, cat='reach', name='SSL checker', blurb='Certificate expiry and issuer',
+         related=['website-speed-test', 'ssl-checker', 'dns-propagation-checker', 'tcp-ping', 'ping']),
+    dict(slug='ssl-checker', tool='tcping', q={'type': 'http'}, cat='web', name='SSL checker', blurb='Certificate expiry and issuer',
          title='SSL certificate checker: expiry date, issuer and trust | tcping',
          desc='Free SSL certificate checker. See when a site\'s TLS certificate expires, who issued it and whether it is trusted, from locations around the world.',
          h1='SSL certificate checker',
@@ -96,7 +130,7 @@ PAGES = [
          body='''<p>The check makes a real HTTPS connection from probes worldwide, so it also catches sites that serve different certificates in different regions, for example behind a CDN. Days until expiry turn yellow under 30 days and red under 14.</p>''',
          faq=[('How often should certificates be renewed?', 'Public certificates last at most 398 days today, and the limit is shrinking. Automate renewal (for example with Let\'s Encrypt) and check the date here.'),
               ('Why is my certificate not trusted?', 'Common causes are a missing intermediate certificate, an expired certificate, or a name that does not match the domain.')],
-         related=['is-it-down', 'dns-lookup', 'tcp-ping']),
+         related=['is-it-down', 'ai-readiness-checker', 'dns-lookup', 'tcp-ping']),
     dict(slug='port-checker', tool='port', cat='reach', name='Open port checker', blurb='Is my port open from the internet?',
          title='Open port checker: is my port open from the internet? | tcping',
          desc='Free open port checker. Test if a port on your IP or any host is open and reachable from the internet, checked from outside your network.',

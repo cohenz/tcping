@@ -11,3 +11,4 @@ sleep 1
 node tests/tooltest.js http://localhost:8790 light
 node tests/tooltest.js http://localhost:8790 dark
 node tests/navtest.js http://localhost:8790 dist
+node tests/webtest.js http://localhost:8790
