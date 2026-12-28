@@ -200,7 +200,7 @@ const Web = (() => {
     const NAME = { dns: 'DNS', network: 'the network', server: 'the server', page: 'the page itself' };
     const cap = s => s[0].toUpperCase() + s.slice(1);
     const fine = stages.filter(s => !s.grade).map(s => NAME[s.id]), and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-    const title = !stages.length ? '' : !top ? 'Nothing is slowing this site down' : top.grade === 2 ? `It’s ${NAME[top.id]}` : `Mostly healthy: ${NAME[top.id]} could be faster`;
+    const title = !stages.length ? '' : !top ? (stages.length === 4 ? 'Nothing is slowing this site down' : pg ? 'The page itself is fast' : 'The connection to the site is fast') : top.grade === 2 ? `It’s ${NAME[top.id]}` : `Mostly healthy: ${NAME[top.id]} could be faster`;
     const others = slow.slice(1).map(s => NAME[s.id]);
     const text = !stages.length ? '' : !top ? `${cap(and(stages.map(s => NAME[s.id])))} ${stages.length > 1 ? 'are all' : 'is'} in good shape.`
       : [`${top.value} ${top.what}.`, others.length ? `${cap(and(others))} could also be faster.` : '', fine.length ? `${cap(and(fine))} ${fine.length > 1 ? 'are' : 'is'} fine.` : ''].filter(Boolean).join(' ');

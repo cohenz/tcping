@@ -65,7 +65,7 @@ check('time split adds up to the first byte', split.server === 200 && split.netw
   p = await open('/website-speed-test/#speed?q=signin.example.com%2Fshop%3Fa%3D1&run=1'); await p.waitForSelector('.where.done');
   check('sign-in rule: falls back to the home page and says so', /timed the home page/.test(await text(p, '#sp-out')) && await p.locator('.bar').count() === 5);
   p = await open('/website-speed-test/#speed?q=quota.example.com&run=1'); await p.waitForSelector('.where.done');
-  check('Google limit: the worldwide verdict still stands', /free limit/.test(await text(p, '#sp-out')) && /worldwide test only/.test(await text(p, '.where')));
+  check('Google limit: the worldwide verdict still stands', /free limit/.test(await text(p, '#sp-out')) && /worldwide test only/.test(await text(p, '.where')) && !/Nothing is slowing/.test(await text(p, '.where')));
   p = await open('/website-speed-test/#speed?q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&run=1'); check('markup in the address is refused', await p.locator('#sp-out .err').count() === 1 && await p.locator('#sp-out img').count() === 0);
   p = await open('/is-it-down/#tcping?t=https%3A%2F%2Fsignin.example.com%2Fshop&type=http&run=1'); await p.waitForSelector('#tp-out table tbody tr');
   check('Is it down?: inner page falls back to the home page and says so', /Tested the home page/.test(await text(p, '#tp-out')));
