@@ -57,7 +57,7 @@ tcping is a set of static pages. It has no server code, accounts or database. Ev
   - [Globalping](https://globalping.io) by jsDelivr for probes around the world, at about 250 tests an hour for each visitor
   - [RIPEstat](https://stat.ripe.net) and [PeeringDB](https://www.peeringdb.com) for routing and peering data
   - Cloudflare and Google for DNS over HTTPS
-  - Google PageSpeed Insights and the Chrome UX Report for the website checks. They need a free API key: `GOOGLE_KEY` in `src/catalog.py`. Use your own, limited to your website and those two APIs
+  - Google PageSpeed Insights and the Chrome UX Report for the website checks. They need a free API key in `google-key.txt` (not in git). Use your own, limited to your website and those two APIs
   - [ipify](https://www.ipify.org) to show your own IP
 - The MAC vendor list is the public IEEE registry, shipped with the site (`src/static/data/oui.txt`, refresh with `python3 tools/update_oui.py`).
 - Rate limits apply to each visitor, not to the site, so the site costs nothing to run and never probes anything from its own server.

@@ -74,7 +74,7 @@ async function testPage(my) {
   try {
     const pg = await Web.page(url, how); if (my !== S.seq) return;
     S.pg[how] = pg; render();
-    if (pg.field?.metrics) { const h = await Web.history(pg.final, how).catch(() => null); if (my === S.seq && h) { S.hist[how] = h; render(); } }
+    if (pg.field?.metrics) { const h = await Web.history(pg.field.id || pg.final, how, !!pg.field.origin_fallback).catch(() => null); if (my === S.seq && h) { S.hist[how] = h; render(); } }
   } catch (e) { if (my === S.seq) { S.perr[how] = netError(e); render(); } }
 }
 
@@ -142,7 +142,7 @@ function pageReport(pg) {
   return `<section class="sec"><h2>The page on a ${S.how === 'desktop' ? 'computer' : 'mid-range phone'}</h2>
 <div class="figs">${s == null ? '' : `<div><b><span class="${cls(s)}">${Math.round(s * 100)}</span></b><span>speed score out of 100</span></div>`}${fig('first-contentful-paint', 'until something shows')}${fig('largest-contentful-paint', 'until the main content shows')}${fig('total-blocking-time', 'too busy to respond')}${fig('cumulative-layout-shift', 'layout jumping (under 0.1 is good)')}</div>
 ${tot ? `<p class="muted">The page loads ${fmtBytes(tot.transferSize)} in ${tot.requestCount} files${big.length ? `, mostly ${big.map(x => `${esc(({ script: 'scripts', image: 'images', font: 'fonts', stylesheet: 'styles', document: 'the page itself', media: 'video and audio', other: 'other files' })[x.resourceType] || x.resourceType)} (${fmtBytes(x.transferSize)})`).join(', ')}` : ''}.</p>` : ''}
-${top.length ? `<h3 class="fixh">Fix these first</h3><ol class="fixes">${top.map(f => `<li><b>${esc(f.title)}</b>${f.ms ? ` <span class="pill warn">could save ${Web.secs(f.ms)}</span>` : ''}<p>${esc(f.how)}${f.got ? ` That is about ${esc(f.got)} KB less to download.` : ''}</p></li>`).join('')}</ol>` : '<p class="ok">Google found nothing important to fix.</p>'}
+${top.length ? `<h3 class="fixh">${s >= .9 ? 'Small things left to improve' : 'Fix these first'}</h3><ol class="fixes">${top.map(f => `<li><b>${esc(f.title)}</b>${f.ms ? ` <span class="pill warn">could save ${Web.secs(f.ms)}</span>` : ''}<p>${esc(f.how)}${f.got ? ` That is about ${esc(f.got)} KB less to download.` : ''}</p></li>`).join('')}</ol>` : '<p class="ok">Google found nothing important to fix.</p>'}
 <p class="note">Measured by Google Lighthouse on a simulated ${S.how === 'desktop' ? 'computer' : 'phone with a slow 4G connection'}. Scores move a few points between runs. <a href="https://pagespeed.web.dev/analysis?url=${encodeURIComponent(S.url.href)}&form_factor=${S.how}" rel="noopener">Google’s full report</a></p></section>`;
 }
 /* ---------- real visitors ---------- */

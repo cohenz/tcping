@@ -20,10 +20,6 @@ Fields
 
 SITE = 'https://tcping.com'
 
-# Key for Google's free PageSpeed Insights and Chrome UX Report APIs (website checks). It ends up in app.js, so it is
-# public: in Google Cloud it must be limited to the tcping.com website and to these two APIs, in a project without billing.
-# Empty: the worldwide half of the website checks still works, and the page half says it isn't available.
-GOOGLE_KEY = ''
 
 CATS = [
     ('web', 'Website checks'),

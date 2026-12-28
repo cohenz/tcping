@@ -10,14 +10,21 @@ and the static files (legal pages, .htaccess, robots.txt, og image, data files).
 Usage: python3 build.py
 Upload everything in dist/ (including the hidden .htaccess) to your web root.
 """
-import datetime, glob, hashlib, html, json, os, shutil, sys
+import datetime, glob, hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 DIST = os.path.join(ROOT, 'dist')
 sys.path.insert(0, SRC)
-from catalog import SITE, CATS, PAGES, CONTACT, SAME_AS, GOOGLE_KEY  # noqa: E402  (src/catalog.py)
+from catalog import SITE, CATS, PAGES, CONTACT, SAME_AS  # noqa: E402  (src/catalog.py)
 from icons import ICONS, CAT_ICONS, KINDS, kind, svg  # noqa: E402  (src/icons.py)
+
+# Key for Google's free PageSpeed Insights and Chrome UX Report APIs (website checks), from google-key.txt next to this
+# file or from the environment. Visitors can see it in app.js, so in Google Cloud it must be limited to your website and to
+# these two APIs, in a project without billing. It stays out of git so that key scanners don't pick it up.
+KEY_FILE = os.path.join(ROOT, 'google-key.txt')
+GOOGLE_KEY = os.environ.get('TCPING_GOOGLE_KEY') or (open(KEY_FILE).read().strip() if os.path.exists(KEY_FILE) else '')
+assert re.fullmatch(r'[\w-]*', GOOGLE_KEY), 'google-key.txt should hold only the key'
 
 E = lambda s: html.escape(str(s), quote=True)
 read = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
@@ -225,7 +232,6 @@ shutil.copy(os.path.join(ROOT, 'docs', 'icon-512.png'), DIST)
 
 # ---------- for AI agents: a Markdown copy of every page, llms.txt and llms-full.txt
 # .htaccess serves index.md instead of index.html when a client sends "Accept: text/markdown".
-import re  # noqa: E402
 
 
 def md(h):
@@ -325,3 +331,5 @@ open(os.path.join(DIST, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
 
 n = sum(len(fs) for _, _, fs in os.walk(DIST))
 print(f'dist/: {len(PAGES)} pages, {JS_NAME} {len(js):,} bytes, {CSS_NAME} {len(css):,} bytes, {n} files')
+if not GOOGLE_KEY:
+    print('No google-key.txt: the page half of the website checks will say it is not available. Do not upload this build.')

@@ -112,9 +112,10 @@ const Web = (() => {
     return { audits: l.audits || {}, cats: l.categories || {}, final: l.finalDisplayedUrl || l.finalUrl || url.href, field: j.loadingExperience };
   });
   /* up to 40 weeks of real Chrome visits; null when Google has too few visits to publish */
-  const history = (href, strategy) => once(`history ${strategy} ${href}`, async () => {
+  const history = (href, strategy, whole) => once(`history ${strategy} ${href}`, async () => {
     const ask = who => getJSON(CRUX + '?key=' + encodeURIComponent(KEY), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...who, formFactor: strategy === 'desktop' ? 'DESKTOP' : 'PHONE', metrics: ['largest_contentful_paint', 'interaction_to_next_paint', 'cumulative_layout_shift'], collectionPeriodCount: 40 }) }).catch(e => { if (e.status === 404) return null; throw e; });
-    const j = await ask({ url: href }) || await ask({ origin: new URL(href).origin }), r = j?.record;
+    /* the weeks must match the numbers above them: whole site when Google had too little for this page */
+    const j = (!whole && await ask({ url: href })) || await ask({ origin: new URL(href).origin }), r = j?.record;
     if (!r) return null;
     const s = k => (r.metrics?.[k]?.percentilesTimeseries?.p75s || []).map(v => v == null || isNaN(v) ? null : +v), d = x => new Date(Date.UTC(x.year, x.month - 1, x.day));
     return { whole: !r.key?.url, dates: (r.collectionPeriods || []).map(c => d(c.lastDate)), lcp: s('largest_contentful_paint'), inp: s('interaction_to_next_paint'), cls: s('cumulative_layout_shift') };
